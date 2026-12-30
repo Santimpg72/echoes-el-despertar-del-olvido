@@ -1,0 +1,33 @@
+ECHOES: El despertar del Olvido — Juego final
+=============================================
+
+Concepto y prototipo original: Santi
+Programación y sistemas: Muse
+Dirección creativa y narrativa: 3PO
+
+«Incluso aquello que olvidamos deja un eco»
+
+CÓMO JUGAR
+----------
+Opción fácil: doble clic en index.html y se abre en tu navegador.
+Opción con servidor local: abre una terminal en esta carpeta y ejecuta:
+    py servidor.py
+Se abre solo en http://localhost:8000 (Ctrl+C para detenerlo).
+
+Nota: el juego carga la librería Three.js desde internet, así que
+necesitas conexión la primera vez que lo abres.
+
+CONTROLES
+---------
+WASD moverse · Mouse mirar · Espacio saltar · Shift correr
+Click izquierdo atacar / disparar (arco: mantener y soltar)
+Click derecho o Q escudo (bloqueo y parry)
+Rueda del mouse o 1-6 cambiar objeto · I inventario
+F hablar / abrir / usar · E Eco · R poción
+P pausa · V voces · M silenciar
+
+CÓMO COMPARTIRLO
+----------------
+Comparte esta carpeta completa (o solo index.html) por donde quieras:
+WhatsApp, Drive, correo, USB... Quien lo reciba solo hace doble clic
+en index.html y juega. No hay que instalar nada.
