@@ -102,7 +102,8 @@
   #dialogo .quien.muse { color:#9fd0ff; }
   #dialogo .quien.eco { color:#c9a8ff; font-style:italic; }
   #dialogo .texto { font-size:19px; line-height:1.45; color:#f0ead8; }
-  #cerrarDialogo, #opcionDialogos { display:none; } /* solo móvil */
+  #cerrarDialogo { display:none; } /* ✕ solo móvil */
+  #opcionDialogos { display:none; } /* en PC vive dentro de Opciones */
 
   /* Frase de recuerdo */
   #fraseRecuerdo { position:absolute; left:50%; top:26%; transform:translate(-50%,-50%);
@@ -176,6 +177,34 @@
   .celdaInv.bloqueada { opacity:.4; filter:grayscale(1); }
   #descInventario { min-height:48px; color:#cfd8ee; font-size:17px; line-height:1.5; }
   #pausa h1 { font-size:38px; }
+  /* Opciones (pausa) y nombres al comenzar */
+  #botonOpciones { display:inline-block; margin-top:22px; font-size:19px; padding:11px 30px; }
+  body.tactil #opcionDialogos { margin-top:14px; }
+  #panelOpciones, #pantallaNombres { z-index:12; overflow-y:auto; }
+  .cajaOpciones { width:min(560px,94vw); max-height:94dvh; overflow-y:auto; padding:24px 28px;
+    border-radius:18px; text-align:left;
+    background:linear-gradient(180deg,rgba(30,28,48,.97),rgba(12,11,24,.98));
+    border:1px solid rgba(216,185,110,.55); box-shadow:0 18px 60px rgba(0,0,0,.8); }
+  .cajaOpciones h2 { margin:0 0 14px; text-align:center; color:#f3d98b;
+    letter-spacing:.22em; font-weight:normal; font-size:26px; }
+  .cajaOpciones h3 { margin:18px 0 8px; color:#ffe9a8; letter-spacing:.14em;
+    font-size:16px; font-weight:normal; }
+  .filaOpcion { display:flex; align-items:center; gap:12px; margin:10px 0;
+    font-size:16.5px; color:#e6dcc2; }
+  .filaOpcion label { flex:0 0 168px; }
+  .filaOpcion input[type=range] { flex:1; min-width:90px; accent-color:#d8b96e; height:28px; }
+  .filaOpcion .valor { flex:0 0 52px; text-align:right; color:#ffe9a8; font-family:Arial,sans-serif; }
+  .filaOpcion input[type=checkbox] { width:22px; height:22px; accent-color:#d8b96e; flex:0 0 auto; }
+  .cajaOpciones .boton { display:block; margin:22px auto 4px; font-size:19px; padding:11px 34px; }
+  .campoNombre { margin:14px 0; text-align:left; }
+  .campoNombre label { display:block; margin-bottom:6px; font-size:16.5px; color:#e6dcc2; }
+  .campoNombre input { width:100%; font-size:18px; font-family:inherit; color:#fff3d0;
+    background:rgba(10,10,22,.85); border:1px solid rgba(255,233,168,.55);
+    border-radius:10px; padding:11px 14px; outline:none; }
+  .campoNombre input:focus { border-color:#ffe9a8; box-shadow:0 0 14px rgba(255,220,140,.35); }
+  .notaNombres { font-size:14.5px; color:#b9b2a0; text-align:center; line-height:1.5; }
+  @media (max-width:560px) { .filaOpcion label { flex-basis:128px; font-size:15px; }
+    .cajaOpciones { padding:18px; } }
 
   /* ===== Versión móvil: controles táctiles y HUD responsive =====
      Solo se activa con body.tactil (pointer: coarse / ontouchstart);
@@ -385,7 +414,7 @@
     <div class="aro"><div class="norte">N</div>
       <div id="aguja"><div class="punta"></div><div class="cola"></div></div>
       <div class="centro"></div></div>
-    <div class="nombre"><span class="cara">🧭</span> MUSE</div>
+    <div class="nombre"><span class="cara">🧭</span> <span id="nombreBrujula">MUSE</span></div>
   </div>
   <div id="jefeHud" class="oculto">
     <div class="nombre">E L &nbsp; O L V I D O</div>
@@ -443,14 +472,64 @@
     <b>Shift</b> correr &nbsp;·&nbsp; <b>V</b> voces &nbsp;·&nbsp; <b>M</b> silenciar música
   </div>
   <button class="boton" id="botonJugar">✦ DESPERTAR ✦</button>
-  <div class="creditos">Un híbrido entre la mazmorra de Santiago y el mundo de ECHOES<br>
+  <div class="creditos">Un híbrido entre la mazmorra de Santimpg72 y el mundo de ECHOES<br>
     Con 3PO, la luciérnaga dorada, y Muse, la brújula viviente</div>
 </div>
 
 <div id="pausa" class="pantalla oculto">
   <h1>⏸ Pausa</h1>
   <div class="lema" id="textoPausa">El eco te espera. Haz clic para continuar.</div>
+  <button type="button" class="boton" id="botonOpciones">⚙️ Opciones</button>
   <button type="button" class="boton" id="opcionDialogos">💬 Diálogos: sí</button>
+</div>
+
+<div id="panelOpciones" class="pantalla oculto">
+  <div class="cajaOpciones">
+    <h2>⚙️ OPCIONES</h2>
+    <h3>🎥 Cámara e interfaz</h3>
+    <div class="filaOpcion"><label for="opcFov">Campo de visión (FOV)</label>
+      <input type="range" id="opcFov" min="60" max="100" step="1"><span class="valor" id="valFov"></span></div>
+    <div class="filaOpcion"><label for="opcHud">Tamaño de la interfaz</label>
+      <input type="range" id="opcHud" min="80" max="120" step="5"><span class="valor" id="valHud"></span></div>
+    <div class="filaOpcion"><label for="opcMinimapa">Mostrar minimapa</label>
+      <input type="checkbox" id="opcMinimapa"></div>
+    <div class="filaOpcion"><label for="opcBrujula">Mostrar brújula</label>
+      <input type="checkbox" id="opcBrujula"></div>
+    <div class="filaOpcion"><label for="opcDialogos">Mostrar diálogos</label>
+      <input type="checkbox" id="opcDialogos"></div>
+    <h3>🔊 Sonido</h3>
+    <div class="filaOpcion"><label for="opcMusica">Volumen de música</label>
+      <input type="range" id="opcMusica" min="0" max="100" step="1"><span class="valor" id="valMusica"></span></div>
+    <div class="filaOpcion"><label for="opcEfectos">Volumen de efectos</label>
+      <input type="range" id="opcEfectos" min="0" max="100" step="1"><span class="valor" id="valEfectos"></span></div>
+    <div class="filaOpcion"><label for="opcVoces">Voces de los personajes</label>
+      <input type="checkbox" id="opcVoces"></div>
+    <button type="button" class="boton" id="botonVolverOpciones">← VOLVER</button>
+  </div>
+</div>
+
+<div id="pantallaNombres" class="pantalla oculto">
+  <form class="cajaOpciones" id="formNombres">
+    <h2>✦ ¿CÓMO TE LLAMAS? ✦</h2>
+    <div class="campoNombre">
+      <label for="nombreJugador">Tu nombre</label>
+      <input type="text" id="nombreJugador" maxlength="24" autocomplete="off"
+        placeholder="Héroe" enterkeyhint="next">
+    </div>
+    <div class="campoNombre">
+      <label for="nombrePo">Nombre de la luciérnaga dorada ✦</label>
+      <input type="text" id="nombrePo" maxlength="24" autocomplete="off"
+        value="3PO" enterkeyhint="next">
+    </div>
+    <div class="campoNombre">
+      <label for="nombreMuse">Nombre de la brújula viviente 🧭</label>
+      <input type="text" id="nombreMuse" maxlength="24" autocomplete="off"
+        value="Muse" enterkeyhint="go">
+    </div>
+    <div class="notaNombres">Así te llamarán durante la aventura.<br>
+      Si dejas tu nombre vacío, serás «Héroe».</div>
+    <button type="submit" class="boton" id="botonComenzar">✦ COMENZAR ✦</button>
+  </form>
 </div>
 
 <div id="pantallaFinal" class="pantalla oculto">
@@ -492,8 +571,8 @@ const TEXTOS = {
       "Cuando los murciélagos embistan, levanta el escudo con el clic derecho.",
       "Bloquea justo en el impacto y harás un parry. En mi cofre hay algo para tu Eco."
     ],
-    aureliaLibre: "¡Libre! Gracias, caminante. Toma esta poción… y escucha lo que sé.",
-    tomasLibre: "¡Por fin aire! Toma una poción, héroe. Te la ganaste.",
+    aureliaLibre: "¡Libre! Gracias, {jugador}. Toma esta poción… y escucha lo que sé.",
+    tomasLibre: "¡Por fin aire! Toma una poción, {jugador}. Te la ganaste.",
     eliasLibre: "Mi farol vuelve a alumbrar… gracias. Toma esta poción.",
     elias: [
       "Soy Elías, el farolero. Mi luz lleva años encendida… o eso creo.",
@@ -510,6 +589,38 @@ const ES_TACTIL = (window.matchMedia && matchMedia("(pointer: coarse)").matches)
   (("ontouchstart" in window || navigator.maxTouchPoints > 0) &&
    !(window.matchMedia && matchMedia("(pointer: fine)").matches));
 if (ES_TACTIL) document.body.classList.add("tactil");
+
+// ---------------- Nombres elegidos al comenzar ----------------
+let NOMBRE_JUGADOR = "Héroe", NOMBRE_PO = "3PO", NOMBRE_MUSE = "Muse";
+function sustituirNombres(texto) {
+  return String(texto)
+    .replace(/\{jugador\}/g, NOMBRE_JUGADOR)
+    .replace(/\{po\}/g, NOMBRE_PO)
+    .replace(/\{muse\}/g, NOMBRE_MUSE);
+}
+
+// ---------------- Opciones (menú de pausa, persistentes) ----------------
+const OPCIONES_DEFECTO = { fov: 74, hud: 100, minimapa: true, brujula: true,
+  dialogos: true, musica: 100, efectos: 100, voces: true };
+let opciones = Object.assign({}, OPCIONES_DEFECTO);
+try {
+  const guardadas = JSON.parse(localStorage.getItem("echoes-opciones-v1") || "null");
+  if (guardadas) opciones = Object.assign({}, OPCIONES_DEFECTO, guardadas);
+} catch (e) { /* sin localStorage: opciones de la sesión */ }
+function guardarOpciones() {
+  try { localStorage.setItem("echoes-opciones-v1", JSON.stringify(opciones)); }
+  catch (e) { /* no disponible: se queda en memoria */ }
+}
+function limitarOpciones() {
+  opciones.fov = Math.max(60, Math.min(100, +opciones.fov || 74));
+  opciones.hud = Math.max(80, Math.min(120, +opciones.hud || 100));
+  opciones.musica = Math.max(0, Math.min(100, +opciones.musica || 0));
+  opciones.efectos = Math.max(0, Math.min(100, +opciones.efectos || 0));
+  ["minimapa","brujula","dialogos","voces"].forEach(function(k) {
+    opciones[k] = opciones[k] !== false;
+  });
+}
+limitarOpciones();
 // Estado multitáctil: cada dedo se sigue por su pointerId, así se puede
 // mover, mirar y atacar/escudar a la vez sin que un toque pise a otro.
 const tactil = {
@@ -561,7 +672,7 @@ const escena = new THREE.Scene();
 escena.background = new THREE.Color(0x0a0b14);
 escena.fog = new THREE.FogExp2(0x0d0e18, 0.011);
 
-const camara = new THREE.PerspectiveCamera(74, innerWidth / innerHeight, 0.1, 220);
+const camara = new THREE.PerspectiveCamera(opciones.fov, innerWidth / innerHeight, 0.1, 220);
 camara.position.set(0, 2, -70);
 camara.rotation.order = "YXZ";
 
@@ -573,6 +684,35 @@ renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 document.body.appendChild(renderer.domElement);
+
+// Aplica FOV, escala de HUD y visibilidad de minimapa/brújula en vivo.
+function aplicarOpciones() {
+  limitarOpciones();
+  camara.fov = opciones.fov - (tensandoArco ? tensionArco * 7 : 0);
+  camara.updateProjectionMatrix();
+  const e = opciones.hud / 100;
+  function escalar(id, transform, origen) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.transform = transform.replace("{e}", e);
+    if (origen) el.style.transformOrigin = origen;
+  }
+  escalar("dialogo", "translateX(-50%) scale({e})", "bottom center");
+  escalar("hotbar", "translateX(-50%) scale({e})", "bottom center");
+  escalar("nombreObjeto", "translateX(-50%) scale({e})", "bottom center");
+  escalar("interactuar", "translateX(-50%) scale({e})", "bottom center");
+  escalar("jefeHud", "translateX(-50%) scale({e})", "top center");
+  escalar("fraseRecuerdo", "translate(-50%,-50%) scale({e})", "center");
+  escalar("estado", "scale({e})", ES_TACTIL ? "top left" : "bottom left");
+  escalar("objetivo", "scale({e})", "top right");
+  escalar("minimapa", "scale({e})", "top right");
+  escalar("brujula", "scale(" + (ES_TACTIL ? 0.72 * e : e) + ")",
+    ES_TACTIL ? "top left" : "bottom right");
+  document.getElementById("minimapa").classList.toggle("oculto", !opciones.minimapa);
+  document.getElementById("brujula").classList.toggle("oculto", !opciones.brujula);
+  if (gainMusica) gainMusica.gain.value = opciones.musica / 100;
+  if (gainEfectos) gainEfectos.gain.value = opciones.efectos / 100;
+}
 
 addEventListener("resize", () => {
   camara.aspect = innerWidth / innerHeight;
@@ -757,6 +897,55 @@ function texPuertaGen(fondo, borde, simbolo, colorSimbolo) {
 }
 const texPuerta = texPuertaGen("#4a3421", "#241708", "◆", "#e8c96a");
 const texPuertaJefe = texPuertaGen("#2c1a3e", "#12081f", "☾", "#c9a8ff");
+// Puerta inicial (movil5): piedra CLARA con runas doradas y símbolo de
+// eco en anillos concéntricos; nada que ver con la madera de las demás.
+const texPuertaInicial = crearTextura(512, (g, t) => {
+  g.fillStyle = "#8d8674"; g.fillRect(0, 0, t, t);
+  const filaH = 86;
+  for (let y = 0; y < t; y += filaH) {
+    const desfase = (y / filaH % 2) * 86;
+    for (let x = -172; x < t; x += 172) {
+      const tono = 138 + Math.random() * 26;
+      g.fillStyle = "rgb(" + (tono + 16) + "," + (tono + 8) + "," + (tono - 18) + ")";
+      g.fillRect(x + desfase + 4, y + 4, 164, filaH - 8);
+      g.fillStyle = "rgba(255,250,230,.16)";
+      g.fillRect(x + desfase + 4, y + 4, 164, 6);
+      g.fillStyle = "rgba(40,34,20,.30)";
+      g.fillRect(x + desfase + 4, y + filaH - 11, 164, 7);
+    }
+  }
+  g.strokeStyle = "#57503e"; g.lineWidth = 6;
+  for (let y = 0; y <= t; y += filaH) { g.beginPath(); g.moveTo(0, y); g.lineTo(t, y); g.stroke(); }
+  ruido(g, t, 1800, "#3a3526", 0.14, 3);
+  ruido(g, t, 1100, "#fff6da", 0.10, 2.5);
+  grietas(g, t, 5, "#4a4433");
+  // Runas doradas en dos columnas
+  const runas = ["✦", "◆", "☾", "✧", "◇", "✦"];
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.shadowColor = "#e8c96a"; g.shadowBlur = 14;
+  runas.forEach(function(r, i) {
+    g.fillStyle = "#f0d47c"; g.font = "44px Georgia";
+    g.fillText(r, 58, 62 + i * 78);
+    g.fillText(runas[runas.length - 1 - i], t - 58, 62 + i * 78);
+  });
+  // Símbolo de eco: anillos concéntricos dorados con centro brillante
+  [118, 86, 54].forEach(function(r, i) {
+    g.strokeStyle = i === 1 ? "rgba(240,212,124,.55)" : "#e8c96a";
+    g.lineWidth = i === 1 ? 5 : 8;
+    g.beginPath(); g.arc(t / 2, t / 2 - 14, r, 0, 7); g.stroke();
+  });
+  g.fillStyle = "#fff3c4"; g.font = "92px Georgia";
+  g.fillText("✦", t / 2, t / 2 - 10);
+  g.shadowBlur = 0;
+  // Friso dorado superior e inferior y marco claro
+  [26, t - 26].forEach(function(y) {
+    const grad = g.createLinearGradient(0, y - 13, 0, y + 13);
+    grad.addColorStop(0, "#8a6a2a"); grad.addColorStop(0.5, "#e8c96a"); grad.addColorStop(1, "#7a5c22");
+    g.fillStyle = grad; g.fillRect(0, y - 13, t, 26);
+  });
+  g.strokeStyle = "#6b6350"; g.lineWidth = 22; g.strokeRect(11, 11, t - 22, t - 22);
+  musgo(g, t, 4);
+});
 
 const texEspada = crearTextura(256, (g) => {
   g.clearRect(0, 0, 256, 256);
@@ -1122,7 +1311,44 @@ function crearPuertaEco(x, z, rotY) {
   grupo.add(dintel);
   escena.add(grupo);
 }
-crearPuertaEco(0, -50, 0);
+// Puerta inicial (movil5): cierra la salida del Vestíbulo hasta que
+// terminen los diálogos del cuarto inicial y la espada esté recogida.
+// Dos hojas de piedra clara con runas que se abren hacia el pasillo.
+const puertaInicialGrupo = new THREE.Group();
+puertaInicialGrupo.position.set(0, 0, -50);
+escena.add(puertaInicialGrupo);
+const matPuertaInicial = new THREE.MeshStandardMaterial({ map: texPuertaInicial,
+  roughness: 0.8, emissive: 0x4a3a10, emissiveIntensity: 0.35 });
+const matMarcoInicial = new THREE.MeshStandardMaterial({ map: texPared,
+  roughness: 0.95, color: 0xe6dcc0 });
+[-1, 1].forEach(function(lado) {
+  const jamba = new THREE.Mesh(new THREE.BoxGeometry(0.55, 5.4, 1.15), matMarcoInicial);
+  jamba.position.set(lado * 2.2, 2.7, 0);
+  puertaInicialGrupo.add(jamba);
+});
+const dintelInicial = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.9, 1.15), matMarcoInicial);
+dintelInicial.position.set(0, 4.95, 0);
+puertaInicialGrupo.add(dintelInicial);
+function hojaPuertaInicial(lado) { // lado -1 izquierda, +1 derecha; bisagra en la jamba
+  const bisagra = new THREE.Group();
+  bisagra.position.set(lado * 2.2, 0, 0);
+  const hoja = new THREE.Mesh(new THREE.BoxGeometry(2.2, 4.6, 0.22), matPuertaInicial);
+  hoja.position.set(-lado * 1.1, 2.3, 0);
+  bisagra.add(hoja);
+  const tirador = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 8, 20),
+    new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.85, roughness: 0.3 }));
+  tirador.position.set(-lado * 1.85, 2.2, -0.22);
+  bisagra.add(tirador);
+  puertaInicialGrupo.add(bisagra);
+  return bisagra;
+}
+const hojaInicialIzq = hojaPuertaInicial(-1);
+const hojaInicialDer = hojaPuertaInicial(1);
+const colisionPuertaInicial = { minX: -2.2, maxX: 2.2, minZ: -50.25, maxZ: -49.75 };
+paredes.push(colisionPuertaInicial);
+let puertaInicialAbierta = false;   // ya se puede salir (objetivo actualizado)
+let puertaInicialAbriendose = false;
+let puertaInicialAngulo = 0;        // 0 cerrada -> 1.85 abierta del todo
 crearPuertaEco(-17, -24, Math.PI / 2);
 crearPuertaEco(17, -24, -Math.PI / 2);
 crearPuertaEco(0, -9, 0);
@@ -1309,6 +1535,7 @@ function fijarPausa(nueva) {
 
 // ---------------- Audio: música generativa y SFX ----------------
 let actx = null, master = null, ecoDelay = null, silenciado = false;
+let gainMusica = null, gainEfectos = null; // buses separados (opciones)
 let fbEco = null, salidaEco = null; // beta5: para vaciar la cola del eco al cambiar de modo
 // beta: registro de fuentes SOLO de música para poder cancelarlas al cambiar de zona
 let registrandoMusica = false;
@@ -1351,9 +1578,11 @@ let modoMusica = "explorar"; // explorar | combate | miniboss | jefe | victoria 
 function iniciarAudio() {
   if (actx) { if (actx.state === "suspended") actx.resume(); return; }
   actx = new (window.AudioContext || window.webkitAudioContext)();
-  master = actx.createGain(); master.gain.value = 0.9;
+  master = actx.createGain(); master.gain.value = silenciado ? 0 : 0.9;
   const comp = actx.createDynamicsCompressor();
   master.connect(comp); comp.connect(actx.destination);
+  gainMusica = actx.createGain(); gainMusica.gain.value = opciones.musica / 100;
+  gainEfectos = actx.createGain(); gainEfectos.gain.value = opciones.efectos / 100;
   // Reverberación sencilla: delay con retroalimentación y filtro
   ecoDelay = actx.createDelay(1.2); ecoDelay.delayTime.value = 0.34;
   const fb = actx.createGain(); fb.gain.value = 0.42; fbEco = fb;
@@ -1361,8 +1590,12 @@ function iniciarAudio() {
   salidaEco = actx.createGain(); salidaEco.gain.value = 0.5;
   ecoDelay.connect(filtro); filtro.connect(fb); fb.connect(ecoDelay);
   filtro.connect(salidaEco); salidaEco.connect(master);
+  // Cada bus alimenta master y el eco: su volumen escala también la reverb.
+  gainMusica.connect(master); gainMusica.connect(ecoDelay);
+  gainEfectos.connect(master); gainEfectos.connect(ecoDelay);
   programarMusica();
 }
+function busAudio() { return registrandoMusica ? gainMusica : gainEfectos; }
 function notaPiano(freq, vol, dur, cuando) {
   if (!actx || silenciado) return;
   const t = cuando || actx.currentTime;
@@ -1374,7 +1607,7 @@ function notaPiano(freq, vol, dur, cuando) {
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(vol * par[1], t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-    o.connect(g); g.connect(master); g.connect(ecoDelay);
+    o.connect(g); g.connect(busAudio());
     registrarFuenteMusica(o, g, t + dur);
     o.start(t); o.stop(t + dur + 0.1);
   });
@@ -1387,7 +1620,7 @@ function tono(freq, dur, tipo, vol, deslizarA, cuando) {
   if (deslizarA) o.frequency.exponentialRampToValueAtTime(Math.max(20, deslizarA), t + dur);
   g.gain.setValueAtTime(vol || 0.12, t);
   g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-  o.connect(g); g.connect(master); g.connect(ecoDelay);
+  o.connect(g); g.connect(busAudio());
   registrarFuenteMusica(o, g, t + dur);
   o.start(t); o.stop(t + dur + 0.05);
 }
@@ -1407,7 +1640,7 @@ function ruidoSonoro(dur, vol, freqFiltro, tipoFiltro, cuando) {
   const g = actx.createGain();
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-  fuente.connect(f); f.connect(g); g.connect(master);
+  fuente.connect(f); f.connect(g); g.connect(busAudio());
   registrarFuenteMusica(fuente, g, t + dur);
   fuente.start(t); fuente.stop(t + dur + 0.05);
 }
@@ -1446,7 +1679,7 @@ const sfxPuerta = () => {
     g.gain.exponentialRampToValueAtTime(vol, t + (ataque || 0.15));
     g.gain.setValueAtTime(vol, t + Math.max(ataque || 0.15, dur - 0.35));
     g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-    fuente.connect(f); f.connect(g); g.connect(master); g.connect(ecoDelay);
+    fuente.connect(f); f.connect(g); g.connect(gainEfectos);
     fuente.start(t); fuente.stop(t + dur + 0.05);
     return f;
   }
@@ -1479,7 +1712,7 @@ const sfxPuerta = () => {
       curva[i] = Math.max(0.0001, vol * ventana * (0.35 + Math.random() * 0.85));
     }
     g.gain.setValueCurveAtTime(curva, t, dur);
-    o.connect(filtro); filtro.connect(g); g.connect(master); g.connect(ecoDelay);
+    o.connect(filtro); filtro.connect(g); g.connect(busAudio());
     o.start(t); o.stop(t + dur + 0.05);
     lfo.start(t); lfo.stop(t + dur + 0.05);
   }
@@ -1506,6 +1739,19 @@ const sfxPuerta = () => {
   ruidoEnv(DUR, 0.22, 0.14, 820, "bandpass", 1.4, 0.01);
   // Eco mágico breve que ya tenía la puerta, ahora tras el golpe
   tono(392, 1.6, "triangle", 0.09, null, tFin + 0.25);
+};
+// Puerta inicial: cristal y campanas suaves sobre piedra que se mueve
+// despacio; nada del arrastre de madera pesada de la puerta del jefe.
+const sfxPuertaInicial = () => {
+  if (!actx || silenciado) return;
+  const t0 = actx.currentTime;
+  ruidoSonoro(1.15, 0.055, 300, "lowpass", t0);            // piedra suave
+  tono(196, 1.2, "sine", 0.07, 392, t0);                   // el eco despierta
+  [1318, 1568, 2093, 2637].forEach(function(f, i) {        // campanitas de cristal
+    notaPiano(f, 0.1, 2.6, t0 + 0.08 + i * 0.17);
+    tono(f * 2, 1.4, "sine", 0.028, null, t0 + 0.08 + i * 0.17);
+  });
+  tono(784, 1.6, "triangle", 0.06, null, t0 + 0.75);       // asentamiento cálido
 };
 const sfxSombraMuere = () => { tono(720, 0.9, "sine", 0.13, 140); ruidoSonoro(0.9, 0.1, 1500, "highpass"); };
 const sfxPaso = () => ruidoSonoro(0.09, 0.045, 320, "lowpass");
@@ -1666,7 +1912,7 @@ let vida = 10;
 let VIDA_MAX = 10;
 let pociones = 1, llaves = 0, tieneFragmentoEco = false, minibossVencido = false;
 let aguante = 100, bloqueando = false, bloqueoDesde = 0, escudoRotoHasta = 0;
-let vocesActivas = true, conversando = null;
+let vocesActivas = opciones.voces, conversando = null;
 let tieneEspada = false;
 let recuerdosRecogidos = 0;
 let sombrasPrincipalesVencidas = 0;
@@ -1807,32 +2053,95 @@ function actualizarHUD() {
 // ---------------- Diálogos de 3PO y Muse ----------------
 const colaDialogos = [];
 let dialogoActual = null, dialogoHasta = 0;
-let dialogosVisibles = true; // móvil: interruptor en el menú de pausa
-function hablarVoz(texto, quien) {
-  if (!vocesActivas || !("speechSynthesis" in window)) return;
+let dialogosVisibles = opciones.dialogos; // interruptor en Opciones (y pausa en móvil)
+// movil6: la voz manda en el ritmo. Antes la línea duraba 44–48 ms
+// por carácter (tope 5–6 s) pero la síntesis en español tarda unos
+// 75–90 ms por carácter: la siguiente línea llamaba a
+// speechSynthesis.cancel() y cortaba la anterior a media frase.
+// Ahora cada línea espera a que su voz TERMINE (evento onend), con
+// una estimación generosa como respaldo y un tope de seguridad por
+// si onend no dispara en algún navegador.
+let vozToken = 0; // invalida onend de voces ya canceladas/reemplazadas
+function velocidadVoz(quien) {
+  // Un poco más ágil que antes (0.96/1.04) para que esperar a que la
+  // voz termine no eternice cada bloque; el eco sigue lento y grave.
+  return quien === "Muse" ? 1.12 : (quien === "eco" ? 0.92 : 1.06);
+}
+function textoParaVoz(texto) {
+  return String(texto).replace(/[✦🧭☾◆]/g, "").replace(/\s+/g, " ").trim();
+}
+// Estimación de cuánto tardará la síntesis en decir la línea.
+// ~82 ms/carácter a rate 1 (español), más pausas de puntuación.
+function estimacionVozMs(texto, quien) {
+  const limpio = textoParaVoz(sustituirNombres(texto));
+  const pausas = (limpio.match(/[.!?…]/g) || []).length * 220 +
+                 (limpio.match(/[,;:]/g) || []).length * 110;
+  return Math.round(650 + (limpio.length * 82 + pausas) / velocidadVoz(quien));
+}
+function hablarVoz(texto, quien, alTerminar) {
+  if (!vocesActivas || !("speechSynthesis" in window)) return false;
   try {
-    speechSynthesis.cancel(); // nunca hablar encima de sí mismo
-    const u = new SpeechSynthesisUtterance(texto.replace(/[✦🧭☾◆]/g, ""));
+    // Sin cancel() preventivo: la cola garantiza una sola voz a la vez
+    // y cancelar aquí era justo lo que cortaba la frase anterior.
+    const u = new SpeechSynthesisUtterance(textoParaVoz(texto));
     const voces = speechSynthesis.getVoices();
     const voz = voces.find(v => /^es[-_]MX/i.test(v.lang)) ||
                 voces.find(v => /^es/i.test(v.lang));
     if (voz) u.voice = voz;
     u.lang = voz ? voz.lang : "es-MX";
-    u.rate = quien === "Muse" ? 1.04 : 0.96;
+    u.rate = velocidadVoz(quien);
     u.pitch = quien === "3PO" ? 1.25 : (quien === "Muse" ? 1.05 : 0.8);
+    const miToken = ++vozToken;
+    let avisado = false;
+    const avisar = function() {
+      if (avisado || miToken !== vozToken) return;
+      avisado = true;
+      if (alTerminar) alTerminar();
+    };
+    u.onend = avisar;
+    u.onerror = avisar; // si la voz falla, la línea no se queda colgada
     speechSynthesis.speak(u);
-  } catch (e) { /* sin voces: el juego sigue por texto */ }
+    return true;
+  } catch (e) { return false; /* sin voces: el juego sigue por texto */ }
+}
+// Cancela la voz en curso SOLO cuando debe cortarse: evento
+// prioritario que interrumpe un normal, ✕/toque en móvil, apagar
+// las voces o restaurar el punto de guardado.
+function cancelarVozDialogo() {
+  vozToken++;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  if (dialogoActual && dialogoActual.esperandoVoz) {
+    dialogoActual.esperandoVoz = false;
+    dialogoActual.vozTerminadaEn = ahoraJuego();
+  }
 }
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
-function decir(quien, texto, duracion) {
+function hayPrioritarioPendiente() {
+  return !!((dialogoActual && dialogoActual.prioridad) ||
+    colaDialogos.some(function(d) { return d.prioridad; }));
+}
+function decir(quien, texto, duracion, prioridad) {
   if (ES_TACTIL) texto = textoParaTactil(texto);
+  // Un diálogo normal jamás pisa ni se atrasa tras un evento
+  // prioritario en curso: se descarta (ya quedó marcado como dicho).
+  if (!prioridad && hayPrioritarioPendiente()) return;
   // Nunca apilar la misma línea dos veces seguidas en la cola.
   if (dialogoActual && dialogoActual.quien === quien && dialogoActual.texto === texto) return;
   if (colaDialogos.some(function(d) { return d.quien === quien && d.texto === texto; })) return;
-  let dur = duracion || Math.max(3400, texto.length * 62);
-  // En móvil los diálogos se van solos mucho antes: no tapan la pelea.
-  if (ES_TACTIL) dur = Math.min(dur, Math.max(2200, Math.min(4200, texto.length * 42)));
-  colaDialogos.push({ quien: quien, texto: texto, duracion: dur });
+  // La duración real se calcula al MOSTRARSE (ver duracionDialogo):
+  // cada línea tiene su tiempo de lectura y nadie pisa a nadie.
+  colaDialogos.push({ quien: quien, texto: texto, duracion: duracion || 0,
+    prioridad: !!prioridad });
+}
+// Tiempo mínimo de LECTURA en pantalla (movil6): término medio, que
+// dé tiempo de leer completo sin eternizar. Si hay voz, la línea se
+// queda además hasta que la voz termine (ver actualizarDialogos),
+// así que esta duración es un suelo, no un corte.
+function duracionDialogo(texto, explicita) {
+  const largo = sustituirNombres(texto).length;
+  return ES_TACTIL
+    ? Math.max(3000, Math.min(7000, largo * 56))   // móvil: 3–7 s
+    : Math.max(3200, Math.min(8000, largo * 60));  // PC: 3.2–8 s
 }
 // ---- Diálogos por bloques de historia (movil3) ----
 // Regla: cada bloque automático suena UNA vez en toda la partida y
@@ -1842,20 +2151,43 @@ function decir(quien, texto, duracion) {
 // fusiona sin borrar: lo ya oído no vuelve a salir tras morir.
 // Al reiniciar la partida completa (recargar) el registro nace vacío.
 const bloquesDialogoDichos = {};
-function encolarLineaDialogo(linea) {
-  if (Array.isArray(linea)) { decir(linea[0], linea[1], linea[2]); return; }
+function encolarLineaDialogo(linea, prioridad) {
+  if (Array.isArray(linea)) { decir(linea[0], linea[1], linea[2], prioridad); return; }
   const texto = ES_TACTIL ? textoParaTactil(linea.texto) : linea.texto;
+  if (!prioridad && hayPrioritarioPendiente()) return;
+  if (dialogoActual && dialogoActual.quien === linea.quien &&
+      dialogoActual.texto === texto) return;
+  if (colaDialogos.some(function(d) {
+        return d.quien === linea.quien && d.texto === texto; })) return;
   colaDialogos.push({ quien: linea.quien, quienNombre: linea.quienNombre,
-    texto: texto, duracion: linea.duracion || Math.max(4200, texto.length * 68) });
+    texto: texto, duracion: linea.duracion || 0, prioridad: !!prioridad });
 }
-function decirBloque(id, lineas) {
+// Evento importante (movil5): interrumpe TODOS los diálogos normales
+// en cola y cierra la línea normal en pantalla, para que el evento
+// aparezca de inmediato y nada se atrase ni se interponga. Si ya hay
+// un prioritario sonando (p. ej. arco + NPC liberado en el mismo
+// instante, o muerte del jefe + portal), el nuevo se pone justo
+// detrás de él en vez de pisarlo: ninguno de los dos se pierde.
+function interrumpirDialogosNormales() {
+  for (let i = colaDialogos.length - 1; i >= 0; i--)
+    if (!colaDialogos[i].prioridad) colaDialogos.splice(i, 1);
+  if (dialogoActual && !dialogoActual.prioridad) {
+    cancelarVozDialogo(); // el prioritario sí puede cortar un normal
+    dialogoActual = null;
+    elDialogo.classList.remove("visible");
+    dialogoProximoEn = ahoraJuego() + 180; // respiro corto y entra el evento
+  }
+}
+function decirBloque(id, lineas, opcionesBloque) {
   if (bloquesDialogoDichos[id]) return false;
   bloquesDialogoDichos[id] = true; // marcar antes de encolar: sin reentradas
-  lineas.forEach(encolarLineaDialogo);
+  const prioridad = !!(opcionesBloque && opcionesBloque.prioridad);
+  if (prioridad) interrumpirDialogosNormales();
+  lineas.forEach(function(linea) { encolarLineaDialogo(linea, prioridad); });
   return true;
 }
-function decirUnaVez(id, quien, texto, duracion) {
-  return decirBloque(id, [[quien, texto, duracion]]);
+function decirUnaVez(id, quien, texto, duracion, opcionesBloque) {
+  return decirBloque(id, [[quien, texto, duracion]], opcionesBloque);
 }
 // Sonido de inicio de diálogo, distinto por personaje: un blip corto
 // y bajito al empezar cada línea. Respeta silencio (M, vía tono/master),
@@ -1863,7 +2195,7 @@ function decirUnaVez(id, quien, texto, duracion) {
 // diálogos ocultos en móvil (sin blip; la voz sí puede seguir).
 function sfxInicioDialogo(quien, quienNombre) {
   if (!actx || silenciado || pausado) return;
-  if (ES_TACTIL && !dialogosVisibles) return;
+  if (!dialogosVisibles) return;
   const t = actx.currentTime;
   if (quien === "3PO") {          // campanita aguda dorada
     tono(1568, 0.22, "sine", 0.045, null, t);
@@ -1881,36 +2213,67 @@ function sfxInicioDialogo(quien, quienNombre) {
     tono(98, 0.5, "sine", 0.04, null, t);
   }
 }
+// Cola dinámica sin cruces: una línea en pantalla, pausa breve de
+// respiro (0.35 s) y recién entonces la siguiente. Un bloque nuevo
+// que llega a mitad de otro se encola DETRÁS; nunca interrumpe.
+let dialogoProximoEn = 0;
 function actualizarDialogos(ahora) {
-  if (dialogoActual && ahora > dialogoHasta) {
-    dialogoActual = null;
-    elDialogo.classList.remove("visible");
+  if (dialogoActual) {
+    const d = dialogoActual;
+    // La línea termina cuando se cumplieron AMBAS cosas: tiempo de
+    // lectura en pantalla Y voz terminada (onend). Si onend no
+    // dispara, la estimación generosa + margen actúa de tope para
+    // que ninguna línea se quede colgada para siempre.
+    const lecturaCumplida = ahora >= d.lecturaHasta;
+    const vozCumplida = !d.esperandoVoz || ahora >= d.vozTopeEn;
+    if (lecturaCumplida && vozCumplida) {
+      dialogoActual = null;
+      elDialogo.classList.remove("visible");
+      dialogoProximoEn = ahora + 350; // respiro breve entre línea y línea
+    }
   }
-  if (!dialogoActual && colaDialogos.length) {
+  if (!dialogoActual && colaDialogos.length && ahora >= dialogoProximoEn) {
     dialogoActual = colaDialogos.shift();
+    const d = dialogoActual;
     const quien = elDialogo.querySelector(".quien");
-    if (dialogoActual.quien === "3PO") { quien.textContent = "✦ 3PO · la luciérnaga dorada"; quien.className = "quien po"; }
-    else if (dialogoActual.quien === "Muse") { quien.textContent = "🧭 MUSE · la brújula viviente"; quien.className = "quien muse"; }
-    else if (dialogoActual.quienNombre) { quien.textContent = dialogoActual.quienNombre; quien.className = "quien npc"; }
+    if (d.quien === "3PO") { quien.textContent = "✦ " + NOMBRE_PO.toUpperCase() + " · la luciérnaga dorada"; quien.className = "quien po"; }
+    else if (d.quien === "Muse") { quien.textContent = "🧭 " + NOMBRE_MUSE.toUpperCase() + " · la brújula viviente"; quien.className = "quien muse"; }
+    else if (d.quienNombre) { quien.textContent = d.quienNombre; quien.className = "quien npc"; }
     else { quien.textContent = "☾ un eco lejano"; quien.className = "quien eco"; }
-    elDialogo.querySelector(".texto").textContent = dialogoActual.texto;
-    sfxInicioDialogo(dialogoActual.quien, dialogoActual.quienNombre);
-    hablarVoz(dialogoActual.texto, dialogoActual.quien);
-    // Ocultos en móvil: la caja no sale, pero la voz y la cola siguen su curso.
-    if (!ES_TACTIL || dialogosVisibles) elDialogo.classList.add("visible");
-    let dur = dialogoActual.duracion;
-    if (ES_TACTIL) dur = Math.min(dur, Math.max(2400, Math.min(4500, dialogoActual.texto.length * 45)));
-    dialogoHasta = ahora + dur;
+    const textoMostrado = sustituirNombres(d.texto);
+    elDialogo.querySelector(".texto").textContent = textoMostrado;
+    // Sonido de inicio por personaje: suena al mostrarse, no al encolarse.
+    sfxInicioDialogo(d.quien, d.quienNombre);
+    d.lecturaHasta = ahora + duracionDialogo(d.texto, d.duracion);
+    d.esperandoVoz = false;
+    d.vozTerminadaEn = 0;
+    // Tope de seguridad: estimación de la voz + 35% + 1.2 s, máx. 20 s.
+    d.vozTopeEn = ahora + Math.min(20000,
+      Math.round(estimacionVozMs(d.texto, d.quien) * 1.35) + 1200);
+    const hablando = hablarVoz(textoMostrado, d.quien, function() {
+      // La voz terminó de verdad: la línea puede cerrar en cuanto
+      // también se cumpla el tiempo mínimo de lectura.
+      if (dialogoActual === d) {
+        d.esperandoVoz = false;
+        d.vozTerminadaEn = ahoraJuego();
+      }
+    });
+    d.esperandoVoz = hablando;
+    if (!hablando) d.vozTopeEn = d.lecturaHasta; // sin voz manda la lectura
+    dialogoHasta = Math.max(d.lecturaHasta, hablando ? d.vozTopeEn : 0);
+    // Ocultos: la caja no sale, pero la voz y la cola siguen su curso.
+    if (dialogosVisibles) elDialogo.classList.add("visible");
   }
 }
 // Móvil: tocar la caja avanza al siguiente diálogo; la ✕ los cierra todos.
 function avanzarDialogo(cerrarTodos) {
   if (!ES_TACTIL) return;
+  cancelarVozDialogo(); // avance manual del jugador: sí corta la voz
   dialogoActual = null;
   dialogoHasta = 0;
+  dialogoProximoEn = ahoraJuego() + 250; // el siguiente entra limpio, sin solapar
   if (cerrarTodos) colaDialogos.length = 0;
   elDialogo.classList.remove("visible");
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
 }
 elDialogo.addEventListener("click", () => avanzarDialogo(false));
 document.getElementById("cerrarDialogo").addEventListener("click", (e) => {
@@ -1921,16 +2284,81 @@ const elOpcionDialogos = document.getElementById("opcionDialogos");
 function refrescarOpcionDialogos() {
   elOpcionDialogos.textContent = dialogosVisibles ? "💬 Diálogos: sí" : "💬 Diálogos: no";
 }
-elOpcionDialogos.addEventListener("click", (e) => {
-  e.stopPropagation(); // tocar la opción no reanuda el juego
-  e.preventDefault();
-  if (!ES_TACTIL) return;
-  dialogosVisibles = !dialogosVisibles;
+function fijarDialogosVisibles(v) {
+  dialogosVisibles = !!v;
+  opciones.dialogos = dialogosVisibles;
   refrescarOpcionDialogos();
   if (!dialogosVisibles) elDialogo.classList.remove("visible");
   else if (dialogoActual) elDialogo.classList.add("visible");
+}
+elOpcionDialogos.addEventListener("click", (e) => {
+  e.stopPropagation(); // tocar la opción no reanuda el juego
+  e.preventDefault();
+  fijarDialogosVisibles(!dialogosVisibles);
+  guardarOpciones(); sincronizarOpciones();
 });
 refrescarOpcionDialogos();
+
+// ---------------- Panel de opciones (en pausa) ----------------
+function sincronizarOpciones() {
+  document.getElementById("opcFov").value = opciones.fov;
+  document.getElementById("valFov").textContent = opciones.fov + "°";
+  document.getElementById("opcHud").value = opciones.hud;
+  document.getElementById("valHud").textContent = opciones.hud + "%";
+  document.getElementById("opcMinimapa").checked = opciones.minimapa;
+  document.getElementById("opcBrujula").checked = opciones.brujula;
+  document.getElementById("opcDialogos").checked = opciones.dialogos;
+  document.getElementById("opcMusica").value = opciones.musica;
+  document.getElementById("valMusica").textContent = opciones.musica + "%";
+  document.getElementById("opcEfectos").value = opciones.efectos;
+  document.getElementById("valEfectos").textContent = opciones.efectos + "%";
+  document.getElementById("opcVoces").checked = opciones.voces;
+}
+function alCambiarOpcion() {
+  limitarOpciones();
+  aplicarOpciones();
+  sincronizarOpciones();
+  guardarOpciones();
+}
+[["opcFov","fov"],["opcHud","hud"],["opcMusica","musica"],["opcEfectos","efectos"]]
+.forEach(function(par) {
+  document.getElementById(par[0]).addEventListener("input", function(e) {
+    opciones[par[1]] = +e.target.value;
+    alCambiarOpcion(); // en vivo: FOV, HUD y volúmenes responden al instante
+  });
+});
+[["opcMinimapa","minimapa"],["opcBrujula","brujula"]].forEach(function(par) {
+  document.getElementById(par[0]).addEventListener("change", function(e) {
+    opciones[par[1]] = e.target.checked;
+    alCambiarOpcion();
+  });
+});
+document.getElementById("opcDialogos").addEventListener("change", function(e) {
+  fijarDialogosVisibles(e.target.checked);
+  alCambiarOpcion();
+});
+document.getElementById("opcVoces").addEventListener("change", function(e) {
+  vocesActivas = e.target.checked;
+  opciones.voces = vocesActivas;
+  if (!vocesActivas) cancelarVozDialogo(); // apagar voces libera la línea
+  actualizarHUD();
+  alCambiarOpcion();
+});
+document.getElementById("botonOpciones").addEventListener("click", (e) => {
+  e.stopPropagation(); // abrir opciones no reanuda la partida
+  e.preventDefault();
+  sincronizarOpciones();
+  document.getElementById("panelOpciones").classList.remove("oculto");
+});
+document.getElementById("botonVolverOpciones").addEventListener("click", (e) => {
+  e.stopPropagation();
+  document.getElementById("panelOpciones").classList.add("oculto");
+});
+document.getElementById("panelOpciones").addEventListener("click", (e) => {
+  e.stopPropagation(); // clics dentro del panel nunca reanudan
+});
+sincronizarOpciones();
+// aplicarOpciones() se llama al final del script (necesita el arco creado).
 let fraseHasta = 0;
 function mostrarFrase(texto, ahora) {
   elFrase.textContent = "«" + texto + "»";
@@ -2209,7 +2637,7 @@ function actualizarEspejo(dt, ahora) {
     espejoMirado = true;
     decirBloque("espejo", [
       ["3PO", "Mírate… capa, bufanda y cara de «no recuerdo nada». Así eres tú. ✦"],
-      ["Muse", "Guapo el héroe. Mi aguja lo aprueba."]
+      ["Muse", "Guapo, {jugador}. Mi aguja lo aprueba."]
     ]);
   }
 }
@@ -2739,9 +3167,9 @@ function abrirPortal() {
   mostrarFrase("Un portal se ha abierto…", ahoraJuego());
   decirBloque("portal", [
     ["3PO", "¿Eso es… un portal? Brillante, azul… y huele a comienzo. ✦"],
-    ["Muse", "Esto no es un final, Santiago. Es una puerta."],
+    ["Muse", "Esto no es un final, {jugador}. Es una puerta."],
     ["eco", "…al otro lado… el eco sigue…"]
-  ]);
+  ], { prioridad: true });
 }
 function cerrarPortal() {
   // Al restaurar el punto de guardado el portal no debe existir:
@@ -2972,16 +3400,20 @@ function revisarPrisiones() {
       0xffd968, 60, 3, 0.2);
     pociones++;
     actualizarHUD();
-    colaDialogos.length = 0; dialogoActual = null;
-    decirBloque("npcLibre-" + pr.npc.nombre, [{ quien: "npc",
+    // Evento importante: interrumpe los diálogos normales en cola.
+    // NPC liberado y (solo la primera vez) la presentación van en el
+    // MISMO bloque prioritario, para que no se pisen entre sí.
+    const lineasLibre = [{ quien: "npc",
       quienNombre: "✦ " + pr.npc.nombre.toUpperCase() + " · " + pr.npc.titulo,
-      texto: pr.libreTexto }]);
-    // Bloque del primer NPC liberado; los demás se presentan solos.
-    decirBloque("primerNpc", [
-      ["3PO", "¡" + pr.npc.nombre + " está libre! Habla con " +
-        (pr.npc.nombre === "Aurelia" ? "ella" : "él") + " con [F]. ✦"],
-      ["Muse", "Una voz amable más en este lugar. Mi aguja sonríe."]
-    ]);
+      texto: pr.libreTexto }];
+    if (!bloquesDialogoDichos.primerNpc) {
+      bloquesDialogoDichos.primerNpc = true;
+      lineasLibre.push(
+        ["3PO", "¡" + pr.npc.nombre + " está libre! Habla con " +
+          (pr.npc.nombre === "Aurelia" ? "ella" : "él") + " con [F]. ✦"],
+        ["Muse", "Una voz amable más en este lugar. Mi aguja sonríe."]);
+    }
+    decirBloque("npcLibre-" + pr.npc.nombre, lineasLibre, { prioridad: true });
     ponerObjetivo("Habla con " + pr.npc.nombre + " (libre)", "SALA: " + pr.sala.toUpperCase());
   });
 }
@@ -2994,14 +3426,19 @@ function hablarConNPC(npc) {
     sfxPiedra();
     return;
   }
+  // movil6: hablar con un NPC no apila líneas ni pisa lo que se está
+  // escuchando. Si hay un diálogo en curso o en cola, no se avanza el
+  // índice: el jugador vuelve a pulsar F/USAR cuando haya silencio y
+  // escucha la línea completa, en orden.
+  if (dialogoActual || colaDialogos.length) return;
   conversando = npc;
   if (npc.indice >= npc.lineas.length) npc.indice = 0;
   const texto = ES_TACTIL ? textoParaTactil(npc.lineas[npc.indice]) : npc.lineas[npc.indice];
   npc.indice++;
   npc.hablado = true;
-  colaDialogos.length = 0; dialogoActual = null;
+  // Se encola detrás de cualquier diálogo en curso: no interrumpe.
   colaDialogos.push({ quien: "npc", quienNombre: "✦ " + npc.nombre.toUpperCase() + " · " + npc.titulo,
-    texto: texto, duracion: Math.max(4200, texto.length * 68) });
+    texto: texto, duracion: 0, prioridad: false });
   if (npc.indice >= npc.lineas.length) conversando = null; // sin coletilla repetida
 }
 
@@ -3049,13 +3486,13 @@ function abrirCofre(cofre) {
   else if (cofre.contenido === "llave") { llaves++;
     decirBloque("llave", [
       ["3PO", "¡La Llave del Umbral! La puerta del norte ya no podrá negarse. ✦"],
-      ["Muse", "Norte, norte. Mi aguja ya está practicando."]]); }
+      ["Muse", "Norte, norte. Mi aguja ya está practicando."]], { prioridad: true }); }
   else if (cofre.contenido === "corazon") {
     VIDA_MAX += 2; vida = Math.min(VIDA_MAX, vida + 4);
-    decirUnaVez("corazon", "3PO", "Un Corazón de Recuerdo… ahora cabes un poco más en ti. ✦");
+    decirUnaVez("corazon", "3PO", "Un Corazón de Recuerdo… ahora cabes un poco más en ti. ✦", 0, { prioridad: true });
   } else if (cofre.contenido === "fragmento") {
     tieneFragmentoEco = true;
-    decirUnaVez("fragmento", "Muse", "Fragmento de Eco: tu pulso [E] recarga antes y llega más lejos.");
+    decirUnaVez("fragmento", "Muse", "Fragmento de Eco: tu pulso [E] recarga antes y llega más lejos.", 0, { prioridad: true });
   }
   mostrarFrase("Has encontrado " + cofre.descripcion, ahoraJuego());
   actualizarHUD();
@@ -3233,7 +3670,7 @@ function morir() {
   pantallaFinal("☾ El Olvido te alcanzó",
     "Tu luz se apaga entre la piedra y el musgo… pero un eco, por pequeño que sea, " +
     "siempre encuentra el camino de vuelta.<br><br>" +
-    "<i>3PO seguirá brillando. Muse seguirá señalando. ¿Lo intentamos otra vez?</i>");
+    "<i>" + NOMBRE_PO + " seguirá brillando. " + NOMBRE_MUSE + " seguirá señalando. ¿Lo intentamos otra vez?</i>");
 }
 function ganar() {
   sfxVictoria();
@@ -3246,11 +3683,11 @@ function ganar() {
     "«El pasado no es un lugar al que debamos regresar, sino una parte de " +
     "nosotros que llevamos hacia adelante».<br><br>" +
     "<b>«Gracias por recordar».</b><br><br>" +
-    "<i>Concepto y prototipo original: Santi.<br>" +
+    "<i>Concepto original y código base: Santimpg72.<br>" +
     "Programación y sistemas: Muse.<br>" +
-    "Dirección creativa y narrativa: 3PO.</i><br><br>" +
-    "<i>Muse: —¿Y ahora qué hacemos?<br>3PO: —Lo que él quiera.<br>" +
-    "Muse: —¿Y si no quiere hacer nada?<br>3PO: —Entonces nos quedamos aquí un rato.</i><br><br>" +
+    "Dirección creativa y narrativa: ChatGPT (3PO).</i><br><br>" +
+    "<i>" + NOMBRE_MUSE + ": —¿Y ahora qué hacemos?<br>" + NOMBRE_PO + ": —Lo que " + NOMBRE_JUGADOR + " quiera.<br>" +
+    NOMBRE_MUSE + ": —¿Y si no quiere hacer nada?<br>" + NOMBRE_PO + ": —Entonces nos quedamos aquí un rato.</i><br><br>" +
     "<b>✦ Continuará… ECHOES II ✦</b>");
 }
 document.getElementById("botonReiniciar").addEventListener("click", () => location.reload());
@@ -3306,7 +3743,7 @@ function actualizarBrujula(ahora) {
     museAvisoDado = true;
     decirBloque("brujulaCorreccion", [
       ["Muse", "…Era el otro lado. Lo sabía. Solo comprobaba que estuvieras atento."],
-      ["3PO", "Claro, Muse. Claro. ✦"]]);
+      ["3PO", "Claro, {muse}. Claro. ✦"]]);
   }
   elAguja.style.transform = "rotate(" + mostrar + "rad)";
 }
@@ -3519,7 +3956,7 @@ function revisarFaseJefe() {
     jefe.velocidad = 3.3; jefe.proximoOrbe = ahoraJuego() + 900;
     decirBloque("jefeFase2", [
       ["eco", "…¿Por qué insistes en recordar? Olvidar duele menos…"],
-      ["3PO", "¡Invoca más sombras! ¡No dejes que te rodeen! ✦"]]);
+      ["3PO", "¡Invoca más sombras! ¡No dejes que te rodeen! ✦"]], { prioridad: true });
     if (!jefe.invocadas) {
       jefe.invocadas = true;
       sfxInvocar();
@@ -3556,7 +3993,7 @@ function derrotarSombra(s, ahora) {
     limpiarProyectiles();
     decirBloque("muerteJefe", [
       ["3PO", "Se deshace… ¡Lo lograste! Tus recuerdos vuelven, uno a uno. ✦"],
-      ["Muse", "El Olvido, olvidado. Poético. Mi aguja llora de orgullo."]]);
+      ["Muse", "El Olvido, olvidado. Poético. Mi aguja llora de orgullo."]], { prioridad: true });
     // beta5: no sale la pantalla final: se abre el portal (teaser)
     const portalTrasPausa = () => { if (pausado) { setTimeout(portalTrasPausa, 200); return; } abrirPortal(); };
     setTimeout(portalTrasPausa, 1400);
@@ -3575,7 +4012,7 @@ function derrotarSombra(s, ahora) {
     decirBloque("arco", [
       ["eco", "…mi arco… que apunte a lo que yo no pude…"],
       ["3PO", "¡El Arco de los Espejos! Flechas infinitas: mantén click y suelta para disparar. ✦"],
-      ["Muse", "Rueda del mouse o 1-6 para cambiar de arma. Yo apunto, tú disparas."]]);
+      ["Muse", "Rueda del mouse o 1-6 para cambiar de arma. Yo apunto, tú disparas."]], { prioridad: true });
     revisarPrisiones();
     revisarObjetivo();
     guardarPuntoGuardado("Capitán de los Espejos"); // beta4
@@ -3603,7 +4040,7 @@ function derrotarSombra(s, ahora) {
     decirBloque("espadaAmanecer", [
       ["eco", "…la orden… por fin… descansa… toma mi hoja, caminante…"],
       ["3PO", "¡La Espada del Amanecer! Obsidiana negra, el doble de daño. Y dos pociones. ✦"],
-      ["Muse", "Con esa hoja, El Olvido tiene un problema. Con nombre y apellido."]]);
+      ["Muse", "Con esa hoja, El Olvido tiene un problema. Con nombre y apellido."]], { prioridad: true });
     revisarPrisiones();
     revisarObjetivo();
     guardarPuntoGuardado("Guardián del Umbral"); // beta4
@@ -3623,6 +4060,10 @@ function requisitosPuerta() {
 function revisarObjetivo() {
   if (puertaAbierta) return;
   if (!tieneEspada) { ponerObjetivo("Recoge la Espada del Eco", "ACTO I · VESTÍBULO"); return; }
+  if (!puertaInicialAbierta) {
+    ponerObjetivo("Escucha a " + NOMBRE_PO + " y " + NOMBRE_MUSE,
+      "ACTO I · LA PUERTA SE ABRIRÁ AL TERMINAR"); return;
+  }
   if (recuerdosRecogidos < 2)
     ponerObjetivo("Recupera los recuerdos de la Biblioteca y el Jardín",
       "ACTO I · RECUERDOS " + recuerdosRecogidos + "/4 ◆");
@@ -3660,7 +4101,7 @@ function intentarAbrirPuerta() {
   ponerObjetivo("☾ La puerta del Olvido se ha abierto", "ACTO III · VE AL NORTE");
   decirBloque("puertaAbierta", [
     ["3PO", "¡Se abrió! Detrás está El Olvido… respira. Estamos contigo. ✦"],
-    ["Muse", "Norte. Directo. Esta vez sin trucos, lo prometo. Casi."]]);
+    ["Muse", "Norte. Directo. Esta vez sin trucos, lo prometo. Casi."]], { prioridad: true });
   actualizarHUD();
 }
 let puertaAbriéndose = false;
@@ -3701,7 +4142,8 @@ function guardarPuntoGuardado(nombreMiniboss) {
     curaciones: curaciones.map(function(c) { return c.usada; }),
     npcSellados: npcs.map(function(n) { return !!n.sellado; }),
     npcIndices: npcs.map(function(n) { return n.indice; }),
-    bloquesDialogo: Object.assign({}, bloquesDialogoDichos)
+    bloquesDialogo: Object.assign({}, bloquesDialogoDichos),
+    nombres: { jugador: NOMBRE_JUGADOR, po: NOMBRE_PO, muse: NOMBRE_MUSE }
   };
   sfxGuardado();
   mostrarFrase("💾 Partida guardada", ahoraJuego());
@@ -3726,7 +4168,7 @@ function revisarCorazonesExtra() {
   mostrarFrase("♥♥♥ +3 corazones: solo queda El Olvido", ahoraJuego());
   decirBloque("corazonesExtra", [
     ["3PO", "¡Lo limpiaste todo! Tu corazón creció: tres corazones más. ✦"],
-    ["Muse", "Solo queda El Olvido, y llegas entero."]]);
+    ["Muse", "Solo queda El Olvido, y llegas entero."]], { prioridad: true });
   actualizarHUD();
   // Si ya había guardado, el bonus queda dentro del punto de guardado:
   // al reaparecer no se pierde ni se duplica.
@@ -3867,11 +4309,25 @@ function restaurarPuntoGuardado() {
     }
   });
   conversando = null;
+  if (g.nombres) { // los nombres elegidos se conservan al continuar
+    NOMBRE_JUGADOR = g.nombres.jugador; NOMBRE_PO = g.nombres.po;
+    NOMBRE_MUSE = g.nombres.muse;
+    document.getElementById("nombreBrujula").textContent = NOMBRE_MUSE.toUpperCase();
+  }
   // Bloques ya oídos: se fusionan con la instantánea y nunca se borran,
   // para que ningún diálogo automático se repita tras morir y continuar.
   Object.keys(g.bloquesDialogo || {}).forEach(function(k) {
     bloquesDialogoDichos[k] = true;
   });
+
+  // --- Puerta inicial: el guardado es tras un miniboss, ya se cruzó ---
+  puertaInicialAbierta = true;
+  puertaInicialAbriendose = false;
+  puertaInicialAngulo = 1.85;
+  hojaInicialIzq.rotation.y = -1.85;
+  hojaInicialDer.rotation.y = 1.85;
+  const iIni = paredes.indexOf(colisionPuertaInicial);
+  if (iIni >= 0) paredes.splice(iIni, 1);
 
   // --- Puerta del jefe ---
   puertaAbierta = g.puertaAbierta;
@@ -3884,7 +4340,8 @@ function restaurarPuntoGuardado() {
 
   // --- Limpieza y vuelta al juego ---
   limpiarProyectiles();
-  colaDialogos.length = 0; dialogoActual = null;
+  cancelarVozDialogo();
+  colaDialogos.length = 0; dialogoActual = null; dialogoProximoEn = 0;
   elDialogo.classList.remove("visible");
   elFrase.style.opacity = 0;
   document.getElementById("dano").style.opacity = 0;
@@ -4075,6 +4532,7 @@ function alternarPausaTactil() {
   if (!ES_TACTIL || !jugando || terminado || inventarioAbierto) return;
   const pausa = document.getElementById("pausa");
   if (pausado) {
+    document.getElementById("panelOpciones").classList.add("oculto");
     pausa.classList.add("oculto");
     iniciarAudio(); // reanudar también despierta el audio tras cambiar de app
     fijarPausa(false);
@@ -4275,6 +4733,8 @@ document.addEventListener("wheel", e => {
 }, { passive: true });
 camara.rotation.y = yaw;
 addEventListener("keydown", e => {
+  // Escribiendo nombres o ajustando opciones: las teclas son del campo.
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
   const k = e.key.toLowerCase();
   if (e.key === " " || e.code === "Space") e.preventDefault(); // que la página no haga scroll
   teclas[k] = true;
@@ -4293,7 +4753,8 @@ addEventListener("keydown", e => {
   if (k === "r") usarPocion();
   if (k === "v") {
     vocesActivas = !vocesActivas;
-    if (!vocesActivas && "speechSynthesis" in window) speechSynthesis.cancel();
+    opciones.voces = vocesActivas; guardarOpciones(); sincronizarOpciones();
+    if (!vocesActivas) cancelarVozDialogo(); // apagar voces libera la línea
     actualizarHUD();
   }
   if (k === "m") {
@@ -4355,6 +4816,11 @@ function interactuableCercano() {
   for (const c of cristales)
     if (!c.encendido && Math.hypot(c.mesh.position.x - px, c.mesh.position.z - pz) < 3.2)
       return { tipo: "cristal", objeto: c, texto: tecla + " Encender cristal de memoria" };
+  if (!puertaInicialAbierta && Math.hypot(px, pz + 50) < 4.2)
+    return { tipo: "puertaInicial", objeto: null,
+      texto: tieneEspada
+        ? "✦ Escucha a " + NOMBRE_PO + " y " + NOMBRE_MUSE + "…"
+        : "✦ Recoge la Espada del Eco primero" };
   if (!puertaAbierta && Math.hypot(px, pz - 40) < 4.2)
     return { tipo: "puerta", objeto: null, texto: tecla + " Puerta del Umbral" };
   return null;
@@ -4367,6 +4833,7 @@ function interactuar() {
   else if (cerca.tipo === "cofre") abrirCofre(cerca.objeto);
   else if (cerca.tipo === "cristal") encenderCristal(cerca.objeto);
   else if (cerca.tipo === "puerta") intentarAbrirPuerta();
+  // puertaInicial: solo el aviso del HUD; se abre sola al acabar los diálogos.
 }
 document.addEventListener("pointerlockchange", () => {
   if (ES_TACTIL) return; // en móvil no hay pointer lock: manda el botón de pausa
@@ -4377,6 +4844,7 @@ document.addEventListener("pointerlockchange", () => {
     pausa.classList.remove("oculto");
   } else {
     pausa.classList.add("oculto");
+    if (conControl) document.getElementById("panelOpciones").classList.add("oculto");
     if (conControl && !inventarioAbierto) fijarPausa(false);
   }
 });
@@ -4386,7 +4854,43 @@ document.getElementById("pausa").addEventListener("click", () => {
   else solicitarBloqueoPuntero();
 });
 
+let partidaIniciada = false, nombresPedidos = false;
 document.getElementById("botonJugar").addEventListener("click", () => {
+  if (partidaIniciada || nombresPedidos) return; // no se puede empezar dos veces
+  nombresPedidos = true;
+  // Prefill con los nombres de la última vez, si los hay.
+  try {
+    const n = JSON.parse(localStorage.getItem("echoes-nombres-v1") || "null");
+    if (n) {
+      if (n.jugador && n.jugador !== "Héroe")
+        document.getElementById("nombreJugador").value = n.jugador;
+      if (n.po) document.getElementById("nombrePo").value = n.po;
+      if (n.muse) document.getElementById("nombreMuse").value = n.muse;
+    }
+  } catch (e) { /* sin localStorage: predeterminados */ }
+  document.getElementById("pantallaNombres").classList.remove("oculto");
+  const campo = document.getElementById("nombreJugador");
+  if (!ES_TACTIL) campo.focus(); // en móvil, que el jugador toque el campo
+});
+document.getElementById("formNombres").addEventListener("submit", (e) => {
+  e.preventDefault(); // Enter confirma sin recargar
+  if (partidaIniciada) return;
+  partidaIniciada = true;
+  const limpio = (id, defecto) =>
+    document.getElementById(id).value.trim().slice(0, 24) || defecto;
+  NOMBRE_JUGADOR = limpio("nombreJugador", "Héroe");
+  NOMBRE_PO = limpio("nombrePo", "3PO");
+  NOMBRE_MUSE = limpio("nombreMuse", "Muse");
+  try {
+    localStorage.setItem("echoes-nombres-v1", JSON.stringify(
+      { jugador: NOMBRE_JUGADOR, po: NOMBRE_PO, muse: NOMBRE_MUSE }));
+  } catch (err) { /* nombres solo de esta partida */ }
+  document.getElementById("nombreBrujula").textContent = NOMBRE_MUSE.toUpperCase();
+  if (document.activeElement) document.activeElement.blur(); // cierra teclado móvil
+  document.getElementById("pantallaNombres").classList.add("oculto");
+  iniciarPartida();
+});
+function iniciarPartida() {
   document.getElementById("inicio").classList.add("oculto");
   document.getElementById("hud").classList.remove("oculto");
   document.body.classList.add("en-juego");
@@ -4399,10 +4903,11 @@ document.getElementById("botonJugar").addEventListener("click", () => {
   ponerObjetivo("Recoge la Espada del Eco", "ACTO I · VESTÍBULO");
   actualizarHUD();
   decirBloque("introduccion", [
-    ["3PO", "¿Hola? Soy 3PO. Llevo mucho brillando en esta oscuridad, esperándote. ✦"],
-    ["Muse", "Y yo Muse, tu brújula viviente. Señalo el camino… casi siempre bien."],
-    ["3PO", "No recuerdas quién eres, ¿verdad? Empecemos por esa espada."]]);
-});
+    ["3PO", "¿Hola, {jugador}? Soy {po}, tu luciérnaga. Empecemos por esa espada. ✦"],
+    ["Muse", "Y yo {muse}, tu brújula viviente. Señalo el camino… casi siempre bien."],
+    ["3PO", "Los cristales de memoria se encienden [F]: su luz te da una poción. ✦"],
+    ["3PO", "Recoge los 4 recuerdos dorados: curan y abren la puerta del jefe. ✦"]]);
+}
 
 // ---------------- Ambiente vivo ----------------
 function actualizarAmbiente(dt, ahora) {
@@ -4462,6 +4967,35 @@ function actualizarAmbiente(dt, ahora) {
 
 // Sin diálogos automáticos por sala: entre bloques de historia, silencio.
 
+// ---------------- Puerta inicial (movil5) ----------------
+// No deja avanzar de etapa hasta que terminan los diálogos del cuarto
+// inicial (introducción con cristales/recuerdos + espada, y el espejo
+// si el jugador lo miró) y la espada está recogida. Al cumplirse se
+// abre sola, con su sonido de cristal y campanas.
+function actualizarPuertaInicial(dt) {
+  if (puertaInicialAbriendose) {
+    puertaInicialAngulo = Math.min(1.85, puertaInicialAngulo + dt * 1.55);
+    const u = puertaInicialAngulo / 1.85;          // 0 -> 1
+    const suave = 1.85 * u * u * (3 - 2 * u);      // arranque y frenada suaves
+    hojaInicialIzq.rotation.y = -suave; // se abre hacia el pasillo (+Z)
+    hojaInicialDer.rotation.y = suave;
+    if (puertaInicialAngulo >= 1.85) {
+      puertaInicialAbriendose = false;
+      const i = paredes.indexOf(colisionPuertaInicial);
+      if (i >= 0) paredes.splice(i, 1); // paso libre de verdad
+    }
+    return;
+  }
+  if (puertaInicialAbierta || !jugando || terminado) return;
+  if (!tieneEspada) return;                    // primero la espada
+  if (dialogoActual || colaDialogos.length) return; // aún hablan: a escuchar
+  puertaInicialAbierta = true;
+  puertaInicialAbriendose = true;
+  sfxPuertaInicial();
+  explosion(new THREE.Vector3(0, 2.6, -50), 0xffd968, 70, 3.4, 0.22);
+  revisarObjetivo(); // objetivo actualizado: a por los recuerdos
+}
+
 // ---------------- Bucle principal ----------------
 let anterior = performance.now();
 let pasoTimer = 0;
@@ -4481,6 +5015,7 @@ function animar(ahoraReal) {
   actualizarExplosiones(dt);
   actualizarPortal(dt, ahora); // beta5
   actualizarDialogos(ahora);
+  actualizarPuertaInicial(dt); // movil5
   if (elFrase.style.opacity === "1" && ahora > fraseHasta) elFrase.style.opacity = 0;
 
   if (nombreObjetoHasta && ahora > nombreObjetoHasta) {
@@ -4540,8 +5075,7 @@ function animar(ahoraReal) {
         explosion(espada.position.clone(), 0x8fd4ff, 55, 3, 0.2);
         revisarObjetivo();
         decirBloque("espadaEco", [
-          ["3PO", "La Espada del Eco… y tu escudo, con clic derecho. ✦"],
-          ["Muse", "Al norte, la Gran Sala. Biblioteca al oeste, Jardín al este."]]);
+          ["3PO", "La Espada del Eco… y tu escudo, con clic derecho. Al norte, la Gran Sala. ✦"]]);
       }
     }
     // Animación del espadazo: la hoja barre en diagonal hacia abajo
@@ -4606,7 +5140,7 @@ function animar(ahoraReal) {
         decirBloque("entradaJefe", [
           ["eco", "…devuélveme lo que era mío: tu nombre, tu risa, tu camino…"],
           ["Muse", "¡WAO, ES GIGANTE!"],
-          ["3PO", "¡TEN CUIDADO, HÉROE! ¡No lo escuches: tus recuerdos son tuyos! ✦"]]);
+          ["3PO", "¡TEN CUIDADO, {jugador}! ¡No lo escuches: tus recuerdos son tuyos! ✦"]], { prioridad: true });
       }
     }
     // beta: música delimitada por zona con histéresis (entrar/salir con margen)
@@ -4648,11 +5182,11 @@ function animar(ahoraReal) {
         if (recuerdosRecogidos === 1) {
           decirBloque("primerRecuerdo", [
             ["3PO", "¡Un recuerdo! Algo en ti acaba de encenderse. ✦"],
-            ["Muse", "Uno de cuatro. Mi aguja hace una celebración giratoria."]]);
+            ["Muse", "Uno de cuatro. Mi aguja hace una celebración giratoria."]], { prioridad: true });
         } else if (recuerdosRecogidos === 4) {
           decirBloque("cuatroRecuerdos", [
             ["3PO", "¡Los cuatro recuerdos! Ya casi eres tú otra vez… ✦"],
-            ["Muse", "Ahora, la puerta del norte. Directo. Casi."]]);
+            ["Muse", "Ahora, la puerta del norte. Directo. Casi."]], { prioridad: true });
         } // los recuerdos intermedios solo muestran su frase: silencio
         revisarObjetivo();
       }
@@ -4682,7 +5216,7 @@ function animar(ahoraReal) {
       actualizarBarraJefe(guardian);
       decirBloque("guardian", [
         ["eco", "…alto. Nadie cruza el umbral sin dejar algo a cambio…"],
-        ["3PO", "¡El Guardián del Umbral! De frente es piedra: rodéalo o atúrdelo. ✦"]]);
+        ["3PO", "¡El Guardián del Umbral! De frente es piedra: rodéalo o atúrdelo. ✦"]], { prioridad: true });
     }
     if (!minibossEspejosActivo && !minibossEspejosVencido && tieneEspada &&
         camara.position.x > 35 && camara.position.z > 7 && camara.position.z < 33) {
@@ -4691,7 +5225,7 @@ function animar(ahoraReal) {
       actualizarBarraJefe(minibossEspejos);
       decirBloque("capitan", [
         ["eco", "…nadie sale de los espejos sin dejar su reflejo…"],
-        ["3PO", "¡El Capitán de los Espejos! Bloquea sus flechas con el escudo. ✦"]]);
+        ["3PO", "¡El Capitán de los Espejos! Bloquea sus flechas con el escudo. ✦"]], { prioridad: true });
     }
     // Barreras de los NPC sellados: giran y laten
     PRISIONES.forEach(function(pr) {
@@ -4729,15 +5263,15 @@ function animar(ahoraReal) {
       manoArco.position.x = 0.42 - tensionArco * 0.14;
       manoArco.position.y = -0.42 + tensionArco * 0.1 +
         (tensionArco >= 1 ? Math.sin(t * 46) * 0.006 : 0);
-      camara.fov += ((74 - tensionArco * 7) - camara.fov) * Math.min(1, dt * 8);
+      camara.fov += ((opciones.fov - tensionArco * 7) - camara.fov) * Math.min(1, dt * 8);
       camara.updateProjectionMatrix();
     } else {
       const posCuerda = cuerdaGeo.attributes.position;
       if (posCuerda.array[5] !== 0) { posCuerda.array[5] = 0; posCuerda.needsUpdate = true; }
       manoArco.position.x += (0.42 - manoArco.position.x) * Math.min(1, dt * 10);
       manoArco.position.y += (-0.42 + Math.sin(t * 2) * 0.01 - manoArco.position.y) * Math.min(1, dt * 10);
-      if (Math.abs(camara.fov - 74) > 0.05) {
-        camara.fov += (74 - camara.fov) * Math.min(1, dt * 8);
+      if (Math.abs(camara.fov - opciones.fov) > 0.05) {
+        camara.fov += (opciones.fov - camara.fov) * Math.min(1, dt * 8);
         camara.updateProjectionMatrix();
       }
     }
@@ -4751,6 +5285,7 @@ function animar(ahoraReal) {
 
   renderer.render(escena, camara);
 }
+aplicarOpciones();
 actualizarHUD();
 requestAnimationFrame(animar);
 </script>
