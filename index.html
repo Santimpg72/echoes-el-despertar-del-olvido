@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>ECHOES: El despertar del Olvido</title>
 <style>
   * { box-sizing: border-box; }
@@ -18,13 +18,18 @@
     opacity:0; z-index:4; pointer-events:none; transition:opacity .15s; }
   #destello { position:fixed; inset:0; background:radial-gradient(ellipse at center, rgba(255,230,170,.35), transparent 70%);
     opacity:0; z-index:4; pointer-events:none; transition:opacity .4s; }
+  /* beta5: destello blanco-azul al cruzar el portal */
+  #destelloPortal { position:fixed; inset:0; z-index:9; pointer-events:none; opacity:0;
+    background:radial-gradient(ellipse at center, #ffffff 0%, #cfeeff 45%, rgba(120,190,255,.85) 100%);
+    transition:opacity .65s ease-in; }
 
   /* HUD */
   #hud { position:fixed; inset:0; pointer-events:none; z-index:5; }
-  #objetivo { position:absolute; top:18px; left:50%; transform:translateX(-50%);
-    font-size:20px; letter-spacing:.06em; color:#f3d98b; text-align:center;
-    text-shadow:0 2px 8px #000, 0 0 22px rgba(243,217,139,.35); max-width:80vw; }
-  #objetivo small { display:block; font-size:13px; color:#b9b2a0; letter-spacing:.14em; margin-top:3px; }
+  /* Objetivo: pequeño, bajo el minimapa (esquina superior derecha) */
+  #objetivo { position:absolute; top:198px; right:24px; width:168px;
+    font-size:15px; line-height:1.35; letter-spacing:.04em; color:#f3d98b; text-align:right;
+    text-shadow:0 2px 8px #000, 0 0 22px rgba(243,217,139,.35); z-index:6; }
+  #objetivo small { display:block; font-size:11px; color:#b9b2a0; letter-spacing:.14em; margin-top:3px; }
   #mira { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
     width:6px; height:6px; border-radius:50%; background:rgba(255,240,200,.9);
     box-shadow:0 0 8px rgba(255,220,150,.9); }
@@ -74,18 +79,19 @@
     background:rgba(8,9,16,.72); box-shadow:0 4px 18px rgba(0,0,0,.6); }
 
   /* Barra del jefe */
-  #jefeHud { position:absolute; left:50%; bottom:118px; transform:translateX(-50%);
-    width:min(560px, 70vw); text-align:center; }
-  #jefeHud .nombre { font-size:19px; letter-spacing:.34em; color:#e8d9ff;
-    text-shadow:0 2px 8px #000, 0 0 18px rgba(150,90,255,.6); margin-bottom:6px; }
-  #jefeBarraFondo { height:13px; border:1px solid rgba(200,170,255,.65); border-radius:7px;
+  /* Barra del jefe: grande, arriba al centro, lejos de los diálogos */
+  #jefeHud { position:absolute; left:50%; top:22px; transform:translateX(-50%);
+    width:min(720px, 58vw); text-align:center; z-index:7; }
+  #jefeHud .nombre { font-size:25px; letter-spacing:.34em; color:#e8d9ff;
+    text-shadow:0 2px 8px #000, 0 0 18px rgba(150,90,255,.6); margin-bottom:7px; }
+  #jefeBarraFondo { height:18px; border:1px solid rgba(200,170,255,.65); border-radius:7px;
     background:rgba(14,8,26,.8); overflow:hidden; }
   #jefeBarra { height:100%; width:100%;
     background:linear-gradient(90deg,#5a2d8f,#a55eea,#e0c3ff);
     box-shadow:0 0 14px rgba(165,94,234,.85); transition:width .25s; }
 
   /* Diálogos de las compañeras */
-  #dialogo { position:absolute; left:50%; bottom:104px; transform:translateX(-50%);
+  #dialogo { position:absolute; left:50%; bottom:132px; z-index:6; transform:translateX(-50%);
     width:min(680px, 86vw); padding:13px 20px 14px; border-radius:14px;
     background:linear-gradient(180deg, rgba(16,15,28,.88), rgba(8,8,16,.92));
     border:1px solid rgba(216,185,110,.4); box-shadow:0 8px 30px rgba(0,0,0,.65);
@@ -96,6 +102,7 @@
   #dialogo .quien.muse { color:#9fd0ff; }
   #dialogo .quien.eco { color:#c9a8ff; font-style:italic; }
   #dialogo .texto { font-size:19px; line-height:1.45; color:#f0ead8; }
+  #cerrarDialogo, #opcionDialogos { display:none; } /* solo móvil */
 
   /* Frase de recuerdo */
   #fraseRecuerdo { position:absolute; left:50%; top:26%; transform:translate(-50%,-50%);
@@ -122,13 +129,17 @@
   .boton:hover { transform:translateY(-2px); box-shadow:0 10px 34px rgba(216,185,110,.55); }
   .creditos { margin-top:26px; font-size:14.5px; color:#8d93a8; letter-spacing:.08em; line-height:1.7; }
   #pantallaFinal h1 { font-size:52px; }
+  #notaGuardado { margin-top:20px; max-width:680px; font-size:19px; line-height:1.6;
+    color:#ffe9a8; text-shadow:0 0 18px rgba(255,220,140,.45); }
+  #botonContinuarGuardado { margin-top:22px; }
+  #pantallaFinal .boton { margin-top:18px; }
   #textoFinal { margin-top:18px; max-width:700px; font-size:20px; line-height:1.65; color:#e6dcc2; }
   #inventario { margin-top:10px; font-size:16px; color:#e6dcc2; text-shadow:0 2px 6px #000; line-height:1.5; }
   #aguanteHud { margin-top:8px; width:170px; }
   #aguanteHud .etiqueta { font-size:13px; letter-spacing:.18em; color:#cfe3ff; text-shadow:0 1px 4px #000; }
   #aguanteFondo { height:7px; border:1px solid rgba(180,205,240,.55); border-radius:4px; background:rgba(10,16,28,.65); overflow:hidden; margin-top:3px; }
   #aguanteBarra { height:100%; width:100%; background:linear-gradient(90deg,#7fa8d8,#e8f3ff); }
-  #interactuar { position:absolute; left:50%; bottom:205px; transform:translateX(-50%);
+  #interactuar { position:absolute; left:50%; bottom:248px; z-index:6; transform:translateX(-50%);
     font-size:18px; color:#ffe9a8; background:rgba(10,10,20,.72); border:1px solid rgba(255,233,168,.45);
     padding:7px 16px; border-radius:20px; text-shadow:0 2px 6px #000; }
   #dialogo .quien.npc { color:#a8e6c9; }
@@ -165,6 +176,186 @@
   .celdaInv.bloqueada { opacity:.4; filter:grayscale(1); }
   #descInventario { min-height:48px; color:#cfd8ee; font-size:17px; line-height:1.5; }
   #pausa h1 { font-size:38px; }
+
+  /* ===== Versión móvil: controles táctiles y HUD responsive =====
+     Solo se activa con body.tactil (pointer: coarse / ontouchstart);
+     en PC el CSS y los controles de siempre quedan intactos. */
+  body.tactil { touch-action:none; overscroll-behavior:none;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent; }
+  body.tactil canvas.webgl, body.tactil #hud { touch-action:none; }
+  body.tactil .pantalla, body.tactil #panelInventario, body.tactil #panelInventario .caja { touch-action:pan-y; }
+  #controlesTactiles { position:fixed; inset:0; z-index:4; display:none;
+    pointer-events:none; touch-action:none; }
+  body.tactil.en-juego #controlesTactiles { display:block; }
+  /* Mitad derecha para mirar; queda bajo botones y hotbar */
+  #zonaMirar { position:absolute; top:0; right:0; width:54%; height:100%;
+    pointer-events:auto; touch-action:none; }
+  #joystick { position:absolute; left:max(18px, env(safe-area-inset-left));
+    bottom:max(18px, env(safe-area-inset-bottom)); width:132px; height:132px;
+    border-radius:50%; pointer-events:auto; touch-action:none;
+    border:2px solid rgba(255,233,168,.5);
+    background:radial-gradient(circle at 50% 42%, rgba(70,62,92,.42), rgba(10,10,22,.58) 72%);
+    box-shadow:0 8px 28px rgba(0,0,0,.55), inset 0 0 28px rgba(0,0,0,.55); }
+  #joystick::before, #joystick::after { content:""; position:absolute; background:rgba(255,233,168,.22); }
+  #joystick::before { left:50%; top:12px; bottom:12px; width:1px; }
+  #joystick::after { top:50%; left:12px; right:12px; height:1px; }
+  #joystickNucleo { position:absolute; left:50%; top:50%; width:58px; height:58px;
+    margin:-29px 0 0 -29px; border-radius:50%; pointer-events:none;
+    border:2px solid rgba(255,243,207,.85);
+    background:radial-gradient(circle at 36% 30%, rgba(255,243,207,.92), rgba(216,185,110,.78) 58%, rgba(112,88,42,.9));
+    box-shadow:0 5px 18px rgba(0,0,0,.65), 0 0 18px rgba(255,220,140,.35); }
+  #joystick .etiquetaJoy { position:absolute; left:8px; right:8px; bottom:7px; text-align:center;
+    font:700 8.5px Arial, sans-serif; letter-spacing:.12em; color:rgba(255,233,168,.88);
+    text-shadow:0 1px 5px #000; pointer-events:none; }
+  .botonTactil { position:absolute; pointer-events:auto; touch-action:none; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    border-radius:50%; border:2px solid rgba(255,233,168,.58); color:#fff3d0;
+    background:radial-gradient(circle at 36% 28%, rgba(92,82,118,.78), rgba(14,13,28,.82) 74%);
+    box-shadow:0 7px 24px rgba(0,0,0,.62), inset 0 0 20px rgba(0,0,0,.5);
+    font-family:Arial, sans-serif; text-shadow:0 1px 5px #000; padding:4px; }
+  .botonTactil .icono { font-size:27px; line-height:1; pointer-events:none; }
+  .botonTactil .texto { font-size:10px; font-weight:800; letter-spacing:.08em; line-height:1.05; pointer-events:none; }
+  .botonTactil.activo { border-color:#fff3cf; color:#fff;
+    background:radial-gradient(circle at 36% 28%, rgba(255,233,168,.92), rgba(151,112,48,.9) 76%);
+    box-shadow:0 0 24px rgba(255,220,140,.75), inset 0 0 18px rgba(255,255,255,.28); }
+  #btnAtacar { right:max(18px, env(safe-area-inset-right)); bottom:96px; width:84px; height:84px; }
+  #btnAtacar .icono { font-size:34px; }
+  #btnEscudo { right:112px; bottom:max(18px, env(safe-area-inset-bottom)); width:68px; height:68px; }
+  #btnSaltar { right:max(18px, env(safe-area-inset-right)); bottom:192px; width:66px; height:66px; }
+  #btnEco { right:112px; bottom:104px; width:60px; height:60px; }
+  #btnUsar { right:186px; bottom:48px; width:60px; height:60px; }
+  #btnPocion { right:186px; bottom:122px; width:60px; height:60px; }
+  #btnPausaTactil { left:max(12px, env(safe-area-inset-left)); top:max(12px, env(safe-area-inset-top));
+    width:48px; height:48px; border-radius:14px; }
+  #btnPausaTactil .icono { font-size:22px; }
+  #btnPausaTactil .texto { font-size:8px; }
+  #avisoGirar { position:fixed; z-index:8; left:50%; top:max(10px, env(safe-area-inset-top));
+    transform:translateX(-50%); display:none; max-width:min(92vw, 430px); text-align:center;
+    padding:8px 14px; border-radius:999px; pointer-events:none;
+    background:rgba(10,10,22,.82); border:1px solid rgba(255,233,168,.55);
+    color:#ffe9a8; font:700 14px Arial, sans-serif; box-shadow:0 6px 24px rgba(0,0,0,.55); }
+  body.tactil.en-juego #avisoGirar { display:none; }
+  @media (orientation:portrait) {
+    body.tactil.en-juego #avisoGirar { display:block; }
+  }
+
+  /* HUD táctil en horizontal / pantallas bajas */
+  body.tactil #hotbar { pointer-events:auto; touch-action:none; }
+  body.tactil .ranura { cursor:pointer; }
+  body.tactil #minimapa { width:92px; height:92px; right:max(12px, env(safe-area-inset-right)); top:max(12px, env(safe-area-inset-top)); }
+  body.tactil #objetivo { top:112px; right:max(12px, env(safe-area-inset-right)); width:96px; font-size:11.5px; }
+  body.tactil #objetivo small { font-size:8.5px; }
+  body.tactil #estado { left:max(14px, env(safe-area-inset-left)); top:70px; bottom:auto; }
+  body.tactil #corazones { font-size:21px; letter-spacing:1.5px; white-space:nowrap; }
+  body.tactil #recuerdos { margin-top:5px; font-size:13px; }
+  body.tactil #ecoHud, body.tactil #aguanteHud { width:108px; margin-top:6px; }
+  body.tactil #ecoHud .etiqueta, body.tactil #aguanteHud .etiqueta { font-size:10px; letter-spacing:.1em; }
+  body.tactil #inventario { display:none; } /* la hotbar ya muestra pociones y llave */
+  body.tactil #brujula { left:max(16px, env(safe-area-inset-left)); right:auto; top:196px; bottom:auto;
+    width:72px; transform:scale(.72); transform-origin:top left; }
+  body.tactil #jefeHud { top:max(10px, env(safe-area-inset-top)); width:min(560px, 48vw); }
+  body.tactil #jefeHud .nombre { font-size:17px; letter-spacing:.2em; margin-bottom:4px; }
+  body.tactil #jefeBarraFondo { height:12px; }
+  /* Diálogos móviles: franja compacta sobre la hotbar, entre joystick y
+     botones, máx. 2 líneas; se tocan para avanzar y tienen ✕ para cerrar */
+  body.tactil #dialogo { left:46%; bottom:76px; width:min(340px, 38vw);
+    max-height:62px; padding:6px 36px 7px 11px; border-radius:10px;
+    background:linear-gradient(180deg, rgba(16,15,28,.72), rgba(8,8,16,.78));
+    pointer-events:auto; touch-action:manipulation; cursor:pointer;
+    visibility:hidden; transition:opacity .25s, visibility .25s; }
+  body.tactil #dialogo.visible { visibility:visible; }
+  body.tactil #dialogo .quien { font-size:9.5px; letter-spacing:.16em; margin-bottom:2px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body.tactil #dialogo .texto { font-size:13px; line-height:1.28;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+    overflow:hidden; }
+  body.tactil #cerrarDialogo { display:flex; align-items:center; justify-content:center;
+    position:absolute; top:4px; right:4px; width:28px; height:28px; padding:0;
+    border-radius:50%; border:1px solid rgba(255,233,168,.55);
+    background:rgba(10,10,22,.75); color:#ffe9a8; font:700 14px Arial, sans-serif;
+    pointer-events:auto; touch-action:manipulation; cursor:pointer; }
+  body.tactil #opcionDialogos { display:inline-block; margin-top:22px;
+    font-size:17px; padding:11px 28px; touch-action:manipulation; }
+  body.tactil #nombreObjeto { bottom:146px; font-size:16px; white-space:nowrap; }
+  body.tactil #interactuar { bottom:178px; font-size:14px; padding:6px 12px; white-space:nowrap; }
+  body.tactil #fraseRecuerdo { top:24%; width:min(620px, 62vw); font-size:22px; }
+  body.tactil .ranura { width:48px; height:48px; font-size:26px; }
+  body.tactil #hotbar { bottom:max(8px, env(safe-area-inset-bottom)); gap:4px; padding:4px; }
+  body.tactil .pantalla { overflow-y:auto; padding:max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); }
+  body.tactil .pantalla h1 { font-size:clamp(38px, 11vw, 64px); }
+  body.tactil .pantalla h2 { font-size:clamp(16px, 4.6vw, 25px); }
+  body.tactil .lema { font-size:18px; margin-top:12px; }
+  body.tactil .pregunta { font-size:16px; margin-top:14px; }
+  body.tactil .controles { font-size:15px; line-height:1.65; margin-top:16px; max-width:760px; }
+  body.tactil .boton { margin-top:20px; font-size:20px; padding:13px 34px; touch-action:manipulation; }
+  body.tactil #panelInventario .caja { max-height:94dvh; overflow-y:auto; padding:18px; }
+  body.tactil .celdaInv { min-height:72px; font-size:29px; cursor:pointer; touch-action:manipulation; }
+
+  /* Vertical: se puede jugar, pero se recomienda girar */
+  @media (orientation:portrait) {
+    body.tactil #minimapa { width:76px; height:76px; }
+    body.tactil #objetivo { top:96px; width:80px; font-size:10.5px; }
+    body.tactil #estado { top:68px; }
+    body.tactil #corazones { font-size:18px; }
+    body.tactil #ecoHud, body.tactil #aguanteHud { width:96px; }
+    body.tactil #brujula { display:none; } /* en vertical manda el aviso de girar */
+    body.tactil #jefeHud { top:176px; width:min(360px, 56vw); }
+    body.tactil #jefeHud .nombre { font-size:15px; }
+    body.tactil #dialogo { left:50%; bottom:308px; width:min(300px, 76vw); }
+    body.tactil #dialogo .texto { font-size:12.5px; }
+    body.tactil #interactuar { left:42%; bottom:372px; max-width:64vw; white-space:normal; text-align:center; }
+    body.tactil #nombreObjeto { top:230px; bottom:auto; }
+    body.tactil #fraseRecuerdo { top:272px; width:86vw; font-size:21px; }
+    body.tactil .ranura { width:44px; height:44px; font-size:24px; }
+    #avisoGirar { top:max(12px, env(safe-area-inset-top)); max-width:min(54vw, 220px);
+      font-size:12.5px; padding:7px 10px; }
+    #joystick { width:118px; height:118px; bottom:86px; }
+    #btnAtacar { width:80px; height:80px; bottom:164px; }
+    #btnEscudo { right:106px; bottom:86px; width:64px; height:64px; }
+    #btnSaltar { bottom:256px; width:62px; height:62px; }
+    #btnEco { right:106px; bottom:166px; width:58px; height:58px; }
+    #btnUsar { right:176px; bottom:104px; width:58px; height:58px; }
+    #btnPocion { right:176px; bottom:176px; width:58px; height:58px; }
+    body.tactil #rejillaInventario { grid-template-columns:repeat(3, 1fr); }
+  }
+  @media (orientation:landscape) and (max-height:430px) {
+    body.tactil #estado { top:64px; }
+    body.tactil #brujula { display:none; } /* sin sitio sin encimar en horizontal muy bajo */
+    body.tactil #dialogo { bottom:72px; max-height:58px; }
+    body.tactil #dialogo .texto { font-size:12.5px; }
+    body.tactil .pantalla { justify-content:flex-start; }
+    body.tactil .pregunta { display:none; }
+    body.tactil .controles { font-size:13.5px; line-height:1.5; }
+  }
+  /* Horizontal estrecho (móviles): clúster compacto y diálogo a la izquierda */
+  @media (orientation:landscape) and (max-width:860px) {
+    body.tactil #minimapa { width:80px; height:80px; top:10px; }
+    body.tactil #objetivo { top:98px; width:84px; }
+    body.tactil #jefeHud { width:min(480px, 44vw); }
+    body.tactil #dialogo { left:45%; width:min(300px, 34vw); bottom:72px; }
+    body.tactil #nombreObjeto, body.tactil #interactuar { left:43%; }
+    body.tactil #hotbar { left:45%; }
+    body.tactil .ranura { width:42px; height:42px; font-size:23px; }
+    #joystick { width:118px; height:118px; left:14px; bottom:14px; }
+    #btnAtacar { width:76px; height:76px; right:14px; bottom:64px; }
+    #btnSaltar { width:60px; height:60px; right:14px; bottom:150px; }
+    #btnEscudo { width:62px; height:62px; right:100px; bottom:14px; }
+    #btnEco { width:54px; height:54px; right:100px; bottom:92px; }
+    #btnUsar { width:54px; height:54px; right:172px; bottom:42px; }
+    #btnPocion { width:54px; height:54px; right:172px; bottom:116px; }
+  }
+  /* Vertical pequeño: botones y joystick más compactos */
+  @media (orientation:portrait) and (max-width:430px) {
+    body.tactil .ranura { width:40px; height:40px; font-size:22px; }
+    #joystick { width:104px; height:104px; left:12px; bottom:82px; }
+    #btnAtacar { width:74px; height:74px; right:14px; bottom:156px; }
+    #btnSaltar { width:58px; height:58px; right:14px; bottom:242px; }
+    #btnEscudo { width:60px; height:60px; right:104px; bottom:82px; }
+    #btnEco { width:54px; height:54px; right:104px; bottom:160px; }
+    #btnUsar { width:54px; height:54px; right:164px; bottom:98px; }
+    #btnPocion { width:54px; height:54px; right:164px; bottom:164px; }
+  }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -173,6 +364,7 @@
 <div id="vineta"></div>
 <div id="dano"></div>
 <div id="destello"></div>
+<div id="destelloPortal"></div>
 
 <div id="hud" class="oculto">
   <div id="objetivo">Despierta…<small>ECHOES</small></div>
@@ -181,9 +373,9 @@
   <div id="estado">
     <div id="corazones"></div>
     <div id="recuerdos"></div>
-    <div id="ecoHud"><div class="etiqueta">✦ ECO [E]</div>
+    <div id="ecoHud"><div class="etiqueta" id="etiquetaEco">✦ ECO [E]</div>
       <div id="ecoBarraFondo"><div id="ecoBarra"></div></div></div>
-    <div id="aguanteHud"><div class="etiqueta">🛡 AGUANTE [Click der.]</div>
+    <div id="aguanteHud"><div class="etiqueta" id="etiquetaAguante">🛡 AGUANTE [Click der.]</div>
       <div id="aguanteFondo"><div id="aguanteBarra"></div></div></div>
     <div id="inventario"></div>
   </div>
@@ -199,15 +391,39 @@
     <div class="nombre">E L &nbsp; O L V I D O</div>
     <div id="jefeBarraFondo"><div id="jefeBarra"></div></div>
   </div>
-  <div id="dialogo"><div class="quien po">✦ 3PO</div><div class="texto"></div></div>
+  <div id="dialogo"><div class="quien po">✦ 3PO</div><div class="texto"></div><button type="button" id="cerrarDialogo" aria-label="Cerrar diálogo">✕</button></div>
   <div id="nombreObjeto"></div>
   <div id="hotbar"></div>
 </div>
 
+<!-- Controles táctiles: solo visibles en dispositivos táctiles durante el juego -->
+<div id="controlesTactiles" aria-label="Controles táctiles">
+  <div id="zonaMirar" aria-hidden="true"></div>
+  <div id="joystick" role="application" aria-label="Joystick para moverse">
+    <div id="joystickNucleo"></div>
+    <div class="etiquetaJoy">MOVER · EMPUJA PARA CORRER</div>
+  </div>
+  <button type="button" class="botonTactil" id="btnPausaTactil" aria-label="Pausar">
+    <span class="icono">⏸</span><span class="texto">PAUSA</span></button>
+  <button type="button" class="botonTactil" id="btnPocion" aria-label="Usar poción">
+    <span class="icono">🧪</span><span class="texto">POCIÓN</span></button>
+  <button type="button" class="botonTactil" id="btnUsar" aria-label="Usar o hablar">
+    <span class="icono">💬</span><span class="texto">USAR</span></button>
+  <button type="button" class="botonTactil" id="btnEco" aria-label="Pulso de Eco">
+    <span class="icono">✦</span><span class="texto">ECO</span></button>
+  <button type="button" class="botonTactil" id="btnSaltar" aria-label="Saltar">
+    <span class="icono">⬆</span><span class="texto">SALTAR</span></button>
+  <button type="button" class="botonTactil" id="btnEscudo" aria-label="Mantener escudo">
+    <span class="icono">🛡️</span><span class="texto">ESCUDO</span></button>
+  <button type="button" class="botonTactil" id="btnAtacar" aria-label="Atacar o disparar">
+    <span class="icono">⚔️</span><span class="texto">ATACAR</span></button>
+</div>
+<div id="avisoGirar">↻ Gira tu móvil a horizontal para jugar mejor</div>
+
 <div id="panelInventario" class="oculto">
   <div class="caja">
     <h2>🎒 INVENTARIO</h2>
-    <div style="color:#b9b2a0">Rueda del mouse o teclas 1-6 para elegir · I / Tab para cerrar</div>
+    <div id="ayudaInventario" style="color:#b9b2a0">Rueda del mouse o teclas 1-6 para elegir · I / Tab para cerrar</div>
     <div id="rejillaInventario"></div>
     <div id="descInventario"></div>
     <button class="boton" id="botonCerrarInventario" style="font-size:19px;padding:10px 30px;margin-top:14px">SEGUIR JUGANDO</button>
@@ -220,8 +436,8 @@
   <div class="lema">«Incluso aquello que olvidamos deja un eco»</div>
   <div class="pregunta">Si pudieras volver al principio de algo, ¿cambiarías lo que hiciste
     o disfrutarías nuevamente del camino?</div>
-  <div class="controles">
-    <b>W A S D</b> moverse &nbsp;·&nbsp; <b>Mouse</b> mirar &nbsp;·&nbsp; <b>Click izq.</b> atacar / disparar &nbsp;·&nbsp; <b>Click der. / Q</b> escudo<br>
+  <div class="controles" id="controlesInicio">
+    <b>W A S D</b> moverse &nbsp;·&nbsp; <b>Espacio</b> saltar &nbsp;·&nbsp; <b>Mouse</b> mirar &nbsp;·&nbsp; <b>Click izq.</b> atacar / disparar &nbsp;·&nbsp; <b>Click der. / Q</b> escudo<br>
     <b>Rueda</b> o <b>1-6</b> inventario &nbsp;·&nbsp; <b>I</b> mochila &nbsp;·&nbsp; <b>F</b> hablar / abrir / usar<br>
     <b>E</b> pulso de Eco &nbsp;·&nbsp; <b>R</b> poción &nbsp;·&nbsp; con el arco, mantén el click para tensar y suelta para disparar<br>
     <b>Shift</b> correr &nbsp;·&nbsp; <b>V</b> voces &nbsp;·&nbsp; <b>M</b> silenciar música
@@ -233,12 +449,15 @@
 
 <div id="pausa" class="pantalla oculto">
   <h1>⏸ Pausa</h1>
-  <div class="lema">El eco te espera. Haz clic para continuar.</div>
+  <div class="lema" id="textoPausa">El eco te espera. Haz clic para continuar.</div>
+  <button type="button" class="boton" id="opcionDialogos">💬 Diálogos: sí</button>
 </div>
 
 <div id="pantallaFinal" class="pantalla oculto">
   <h1 id="tituloFinal">✦</h1>
   <div id="textoFinal"></div>
+  <div id="notaGuardado" class="oculto"></div>
+  <button class="boton oculto" id="botonContinuarGuardado">💾 CONTINUAR DESDE EL PUNTO GUARDADO</button>
   <button class="boton" id="botonReiniciar">↻ VOLVER AL PRINCIPIO</button>
 </div>
 
@@ -264,28 +483,78 @@ const TEXTOS = {
   ],
   npc: {
     aurelia: [
-      "Ah… un visitante que todavía respira. Soy Aurelia, guardiana de esta biblioteca.",
-      "El Olvido no roba recuerdos de golpe: los deja caer, página a página.",
-      "Busca los Recuerdos ◆. Cada uno que recuperes hará que su puerta tiemble.",
-      "Y escucha: los Centinelas de piedra no sienten tu espada de frente. Rodéalos, o atúrdelos con tu Eco o un buen parry."
+      "Soy Aurelia, guardiana de la biblioteca. Todavía respiras… qué bonito.",
+      "El Olvido deja caer los recuerdos página a página. Recupera los ◆.",
+      "Los Centinelas no sienten tu espada de frente: rodéalos o atúrdelos."
     ],
     tomas: [
-      "¡Eh! Cuidado con las flores, que son lo único que aún recuerda la primavera. Soy Tomás, el jardinero.",
-      "Los Murciélagos de tinta odian la luz de tu luciérnaga. Cuando embistan, levanta el escudo con el clic derecho.",
-      "Si bloqueas justo en el impacto, harás un parry y quedarán aturdidos. ¡Pruébalo!",
-      "En el cofre del jardín dejé algo que hará tu Eco más fuerte. Te lo has ganado por no pisar los lirios."
+      "¡Cuidado con las flores! Soy Tomás, el jardinero.",
+      "Cuando los murciélagos embistan, levanta el escudo con el clic derecho.",
+      "Bloquea justo en el impacto y harás un parry. En mi cofre hay algo para tu Eco."
     ],
-    aureliaLibre: "¡Libre! Gracias, caminante. Las Sombras me tenían sellada entre mis propios libros… Toma esta poción, y escucha lo que sé.",
-    tomasLibre: "¡Por fin aire! Esas Sombras me encerraron como a una semilla. Toma una poción, héroe, te la ganaste.",
-    eliasLibre: "Mi farol vuelve a alumbrar el camino… gracias. Toma esta poción. El Guardián y la puerta te esperan al norte.",
+    aureliaLibre: "¡Libre! Gracias, caminante. Toma esta poción… y escucha lo que sé.",
+    tomasLibre: "¡Por fin aire! Toma una poción, héroe. Te la ganaste.",
+    eliasLibre: "Mi farol vuelve a alumbrar… gracias. Toma esta poción.",
     elias: [
-      "Buenas noches, caminante. Soy Elías. Mi farol lleva años encendido… o eso creo.",
-      "En la cripta guardé la Llave del Umbral. Sin ella, la puerta del norte no se abrirá.",
-      "El Guardián del Umbral protege la antecámara. No es malvado: solo cumple una orden muy antigua.",
-      "Cuando lo venzas y tengas los cuatro recuerdos, usa la llave y entra. Y recuerda: gracias por recordar."
+      "Soy Elías, el farolero. Mi luz lleva años encendida… o eso creo.",
+      "La Llave del Umbral duerme en un cofre de la Cripta.",
+      "Vence al Guardián, reúne los cuatro recuerdos y abre la puerta del norte."
     ]
   }
 };
+
+// ---------------- Detección táctil (versión móvil) ----------------
+// Pointer grueso = dedo como entrada principal. En PC con mouse no se
+// activa nada de esto y el juego se comporta exactamente igual.
+const ES_TACTIL = (window.matchMedia && matchMedia("(pointer: coarse)").matches) ||
+  (("ontouchstart" in window || navigator.maxTouchPoints > 0) &&
+   !(window.matchMedia && matchMedia("(pointer: fine)").matches));
+if (ES_TACTIL) document.body.classList.add("tactil");
+// Estado multitáctil: cada dedo se sigue por su pointerId, así se puede
+// mover, mirar y atacar/escudar a la vez sin que un toque pise a otro.
+const tactil = {
+  moverId: null, mirarId: null, atacarId: null, escudoId: null, saltarId: null,
+  joyX: 0, joyY: 0, joyMagnitud: 0, correr: false,
+  escudo: false, saltar: false, mirarX: 0, mirarY: 0
+};
+function limpiarEntradasTactiles() {
+  tactil.moverId = tactil.mirarId = tactil.atacarId = tactil.escudoId = tactil.saltarId = null;
+  tactil.joyX = tactil.joyY = tactil.joyMagnitud = 0;
+  tactil.correr = tactil.escudo = tactil.saltar = false;
+  const nucleo = document.getElementById("joystickNucleo");
+  if (nucleo) nucleo.style.transform = "translate(0px, 0px)";
+  document.querySelectorAll(".botonTactil.activo").forEach(function(b) {
+    b.classList.remove("activo");
+  });
+  if (typeof cancelarTensionArco === "function") cancelarTensionArco();
+}
+function solicitarBloqueoPuntero() {
+  if (!ES_TACTIL && renderer.domElement.requestPointerLock)
+    renderer.domElement.requestPointerLock();
+}
+// En móvil, las indicaciones de teclado/mouse se leen como botones táctiles.
+function textoParaTactil(texto) {
+  return String(texto)
+    .replace(/\[F\]/g, "con el botón USAR")
+    .replace(/\[E\]/g, "con el botón ECO")
+    .replace(/\[R\]/g, "con el botón POCIÓN")
+    .replace(/clic derecho/gi, "el botón ESCUDO")
+    .replace(/click derecho/gi, "el botón ESCUDO")
+    .replace(/Click izquierdo/g, "Botón ATACAR")
+    .replace(/click izquierdo/g, "botón ATACAR")
+    .replace(/Mantén click/g, "Mantén ATACAR")
+    .replace(/mantén el click/g, "mantén ATACAR")
+    .replace(/suelta para disparar/g, "suelta para disparar")
+    .replace(/Click o R/g, "Botón POCIÓN")
+    .replace(/Tecla E:/g, "Botón ECO:")
+    .replace(/con F cuando/g, "con USAR cuando")
+    .replace(/\[rueda\]/g, "tocando la hotbar")
+    .replace(/Rueda del mouse o teclas 1-6/g, "Toca la hotbar")
+    .replace(/Salta con Espacio/g, "Salta con el botón SALTAR")
+    .replace(/salta con Espacio/g, "salta con el botón SALTAR")
+    .replace(/Espacio cuando/g, "SALTAR cuando")
+    .replace(/pocíón \[R\]/g, "pocíón con el botón POCIÓN");
+}
 
 // ---------------- Escena base ----------------
 const escena = new THREE.Scene();
@@ -298,7 +567,7 @@ camara.rotation.order = "YXZ";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, ES_TACTIL ? 1.5 : 1.75));
 renderer.domElement.className = "webgl";
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -308,6 +577,7 @@ document.body.appendChild(renderer.domElement);
 addEventListener("resize", () => {
   camara.aspect = innerWidth / innerHeight;
   camara.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio, ES_TACTIL ? 1.5 : 1.75));
   renderer.setSize(innerWidth, innerHeight);
 });
 
@@ -505,6 +775,103 @@ const texEspada = crearTextura(256, (g) => {
   g.beginPath(); g.arc(128, 238, 13, 0, 7); g.fill();
 });
 
+// Espada del Amanecer: hoja NEGRA de obsidiana, inconfundible frente a la base
+const texEspadaAmanecer = crearTextura(256, (g) => {
+  g.clearRect(0, 0, 256, 256);
+  // Hoja de obsidiana: negro profundo con facetas
+  const hoja = g.createLinearGradient(108, 0, 148, 0);
+  hoja.addColorStop(0, "#05060a"); hoja.addColorStop(0.32, "#232038");
+  hoja.addColorStop(0.5, "#0a0a14"); hoja.addColorStop(0.72, "#2e2450");
+  hoja.addColorStop(1, "#04050a");
+  g.fillStyle = hoja;
+  g.beginPath(); g.moveTo(128, 2); g.lineTo(144, 36); g.lineTo(139, 152);
+  g.lineTo(117, 152); g.lineTo(112, 36); g.closePath(); g.fill();
+  // Facetas de cristal volcánico
+  g.fillStyle = "rgba(140,110,255,.20)";
+  g.beginPath(); g.moveTo(128, 8); g.lineTo(140, 40); g.lineTo(128, 96); g.closePath(); g.fill();
+  g.fillStyle = "rgba(90,160,255,.16)";
+  g.beginPath(); g.moveTo(117, 60); g.lineTo(128, 96); g.lineTo(119, 148); g.closePath(); g.fill();
+  g.fillStyle = "rgba(255,255,255,.10)";
+  g.beginPath(); g.moveTo(128, 96); g.lineTo(138, 70); g.lineTo(137, 148); g.lineTo(128, 148); g.closePath(); g.fill();
+  // Filos luminosos morado/azulado
+  g.strokeStyle = "#b18cff"; g.lineWidth = 3; g.shadowColor = "#8a3ffc"; g.shadowBlur = 10;
+  g.beginPath(); g.moveTo(128, 4); g.lineTo(143, 37); g.lineTo(138.5, 151); g.stroke();
+  g.strokeStyle = "#6fc3ff";
+  g.beginPath(); g.moveTo(128, 4); g.lineTo(113, 37); g.lineTo(117.5, 151); g.stroke();
+  g.shadowBlur = 0;
+  // Vena central y runas doradas brillando sobre el negro
+  g.strokeStyle = "rgba(201,168,255,.75)"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(128, 24); g.lineTo(128, 150); g.stroke();
+  g.fillStyle = "#ffd968"; g.shadowColor = "#ffb52e"; g.shadowBlur = 12;
+  g.font = "bold 17px Georgia"; g.textAlign = "center"; g.textBaseline = "middle";
+  ["✦", "◆", "✦", "☾"].forEach((runa, i) => g.fillText(runa, 128, 48 + i * 27));
+  g.shadowBlur = 0;
+  // Guarda oscura con filo dorado
+  const guarda = g.createLinearGradient(84, 0, 172, 0);
+  guarda.addColorStop(0, "#171321"); guarda.addColorStop(0.5, "#4a3566"); guarda.addColorStop(1, "#171321");
+  g.fillStyle = guarda; g.fillRect(80, 152, 96, 16);
+  g.fillStyle = "#c9a227"; g.fillRect(80, 152, 96, 3); g.fillRect(80, 165, 96, 3);
+  // Empuñadura negra con cordón morado
+  g.fillStyle = "#0d0b14"; g.fillRect(119, 168, 18, 55);
+  g.strokeStyle = "#8a3ffc"; g.lineWidth = 3;
+  for (let y = 172; y < 220; y += 11) { g.beginPath(); g.moveTo(119, y); g.lineTo(137, y + 8); g.stroke(); }
+  // Gema del pomo: amatista brillante
+  g.fillStyle = "#a55eea"; g.shadowColor = "#a55eea"; g.shadowBlur = 20;
+  g.beginPath(); g.arc(128, 238, 13, 0, 7); g.fill();
+  g.fillStyle = "rgba(255,255,255,.85)";
+  g.beginPath(); g.arc(123, 233, 4, 0, 7); g.fill();
+});
+
+// Armadura de metal oscuro para Centinelas y minibosses (distinta de la pared)
+const texArmadura = crearTextura(512, (g, t) => {
+  const fondo = g.createLinearGradient(0, 0, t, t);
+  fondo.addColorStop(0, "#2b2f3a"); fondo.addColorStop(0.5, "#171a22"); fondo.addColorStop(1, "#232733");
+  g.fillStyle = fondo; g.fillRect(0, 0, t, t);
+  // Placas metálicas solapadas con borde brillante
+  const altoPlaca = 86;
+  for (let fila = 0; fila * altoPlaca < t + altoPlaca; fila++) {
+    const y = fila * altoPlaca;
+    const desplazamiento = (fila % 2) * 85;
+    for (let x = -85; x < t + 85; x += 170) {
+      const px = x + desplazamiento;
+      const placa = g.createLinearGradient(px, y, px, y + altoPlaca);
+      placa.addColorStop(0, "#565e70"); placa.addColorStop(0.18, "#39404f");
+      placa.addColorStop(0.75, "#20242f"); placa.addColorStop(1, "#11141b");
+      g.fillStyle = placa;
+      g.beginPath();
+      g.moveTo(px + 6, y + 4); g.lineTo(px + 164, y + 4);
+      g.lineTo(px + 156, y + altoPlaca - 6); g.lineTo(px + 14, y + altoPlaca - 6);
+      g.closePath(); g.fill();
+      g.strokeStyle = "rgba(190,205,230,.55)"; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(px + 8, y + 6); g.lineTo(px + 162, y + 6); g.stroke();
+      g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(px + 14, y + altoPlaca - 5); g.lineTo(px + 156, y + altoPlaca - 5); g.stroke();
+      // Remaches
+      [[px + 24, y + 22], [px + 146, y + 22], [px + 85, y + altoPlaca - 20]].forEach((r) => {
+        g.fillStyle = "#0d0f14"; g.beginPath(); g.arc(r[0], r[1], 8, 0, 7); g.fill();
+        g.fillStyle = "#aeb9cc"; g.beginPath(); g.arc(r[0] - 2, r[1] - 2, 3, 0, 7); g.fill();
+      });
+    }
+  }
+  // Arañazos y desgaste
+  g.strokeStyle = "rgba(210,220,240,.28)"; g.lineWidth = 2;
+  for (let i = 0; i < 26; i++) {
+    const x = Math.random() * t, y = Math.random() * t, l = 24 + Math.random() * 70;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + (Math.random() - 0.5) * 26); g.stroke();
+  }
+  ruido(g, t, 900, "#000000", 0.2, 3);
+  // Emblema central dorado/morado de la orden
+  g.strokeStyle = "#c9a227"; g.lineWidth = 7; g.shadowColor = "#c9a227"; g.shadowBlur = 14;
+  g.beginPath(); g.arc(t / 2, t / 2, 74, 0, 7); g.stroke();
+  g.fillStyle = "#c9a8ff"; g.font = "96px Georgia";
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.shadowColor = "#8a3ffc"; g.shadowBlur = 22;
+  g.fillText("☾", t / 2, t / 2 + 6);
+  g.shadowBlur = 0;
+  // Ribete morado melancólico
+  g.strokeStyle = "rgba(122,63,252,.65)"; g.lineWidth = 12; g.strokeRect(6, 6, t - 12, t - 12);
+});
+
 const texCorazon = crearTextura(256, (g, t) => {
   g.fillStyle = "#1d1420"; g.fillRect(0, 0, t, t);
   g.fillStyle = "#ff4d68"; g.font = "160px Georgia";
@@ -555,35 +922,36 @@ function crearPared(x, z, ancho, fondo, alto) {
 const SALAS = []; // {nombre,cx,cz,ancho,fondo} para minimapa y zonas
 function crearSala(nombre, cx, cz, ancho, fondo, lados, opciones) {
   opciones = opciones || {};
+  const alto = opciones.alto || 5.4; // beta: la sala del jefe usa 12 para el vuelo
   SALAS.push({ nombre: nombre, cx: cx, cz: cz, ancho: ancho, fondo: fondo });
   const hx = ancho / 2, hz = fondo / 2, hueco = 2.2;
   // Norte (+Z) y sur (-Z)
   [[hz, lados.norte], [-hz, lados.sur]].forEach(function(par) {
     const seg = hx - hueco, off = hueco + seg / 2;
-    if (par[1]) { crearPared(cx - off, cz + par[0], seg, 1); crearPared(cx + off, cz + par[0], seg, 1); }
-    else crearPared(cx, cz + par[0], ancho + 1, 1);
+    if (par[1]) { crearPared(cx - off, cz + par[0], seg, 1, alto); crearPared(cx + off, cz + par[0], seg, 1, alto); }
+    else crearPared(cx, cz + par[0], ancho + 1, 1, alto);
   });
   // Oeste (-X) y este (+X)
   [[-hx, lados.oeste], [hx, lados.este]].forEach(function(par) {
     const seg = hz - hueco, off = hueco + seg / 2;
-    if (par[1]) { crearPared(cx + par[0], cz - off, 1, seg); crearPared(cx + par[0], cz + off, 1, seg); }
-    else crearPared(cx + par[0], cz, 1, fondo + 1);
+    if (par[1]) { crearPared(cx + par[0], cz - off, 1, seg, alto); crearPared(cx + par[0], cz + off, 1, seg, alto); }
+    else crearPared(cx + par[0], cz, 1, fondo + 1, alto);
   });
   if (opciones.techo !== false) {
     const techo = new THREE.Mesh(new THREE.PlaneGeometry(ancho + 1.5, fondo + 1.5),
       new THREE.MeshStandardMaterial({ map: texTecho, roughness: 1 }));
     techo.rotation.x = Math.PI / 2;
-    techo.position.set(cx, 5.4, cz);
+    techo.position.set(cx, alto, cz);
     escena.add(techo);
   }
   if (opciones.pilares !== false) {
     const matPilar = new THREE.MeshStandardMaterial({ map: texPared, roughness: 0.9, color: 0xb8b0cc });
     [[-hx+1.6,-hz+1.6],[hx-1.6,-hz+1.6],[-hx+1.6,hz-1.6],[hx-1.6,hz-1.6]].forEach(function(q) {
-      const pilar = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.68, 5.4, 10), matPilar);
-      pilar.position.set(cx + q[0], 2.7, cz + q[1]);
+      const pilar = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.68, alto, 10), matPilar);
+      pilar.position.set(cx + q[0], alto / 2, cz + q[1]);
       escena.add(pilar);
       const capitel = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.4, 1.5), matPilar);
-      capitel.position.set(cx + q[0], 5.1, cz + q[1]);
+      capitel.position.set(cx + q[0], alto - 0.3, cz + q[1]);
       escena.add(capitel);
       paredes.push({ minX: cx+q[0]-0.6, maxX: cx+q[0]+0.6, minZ: cz+q[1]-0.6, maxZ: cz+q[1]+0.6 });
     });
@@ -619,7 +987,7 @@ crearSala("Jardín Interior", 50, -24, 30, 30, { oeste: true, norte: true }, { t
 crearSala("Cripta", -50, 20, 30, 26, { sur: true, este: true });
 crearSala("Sala de Espejos", 50, 20, 30, 26, { sur: true, oeste: true });
 crearSala("Antecámara", 0, 20, 34, 28, { norte: true, sur: true, este: true, oeste: true });
-crearSala("Sala del Olvido", 0, 62, 36, 32, { sur: true });
+crearSala("Sala del Olvido", 0, 62, 36, 32, { sur: true }, { alto: 12 }); // beta: techo alto para el vuelo del jefe
 pasilloVertical(0, -50, -39);      // Vestíbulo -> Gran Sala
 pasilloVertical(0, -9, 6);         // Gran Sala -> Antecámara (atajo central)
 pasilloVertical(0, 34, 46);        // Antecámara -> Jefe (puerta con llave en z=40)
@@ -787,6 +1155,7 @@ function mover(entidad, dx, dz, radio) {
 
 // ---------------- Antorchas con luz dinámica ----------------
 const antorchas = [];
+const fuegosAntorcha = []; // beta: centros de llama que prenden flechas
 function crearAntorcha(x, z, rotY) {
   const grupo = new THREE.Group();
   grupo.position.set(x, 3.1, z);
@@ -815,12 +1184,52 @@ function crearAntorcha(x, z, rotY) {
   escena.add(grupo);
   antorchas.push({ llama: llama, nucleo: nucleo, halo: halo, luz: luz,
     fase: Math.random() * 20, base: 1.25 });
+  fuegosAntorcha.push(new THREE.Vector3(x + 0.22, 3.32, z + 0.18));
 }
 crearAntorcha(-3.4, -73.3, 0); crearAntorcha(3.4, -50.7, Math.PI);
 crearAntorcha(-16.3, -30, Math.PI / 2); crearAntorcha(16.3, -18, -Math.PI / 2);
 crearAntorcha(-64.3, -24, Math.PI / 2); crearAntorcha(-50, 32.3, Math.PI);
 crearAntorcha(-5, 77.3, Math.PI); crearAntorcha(5, 77.3, Math.PI);
 // 8 luces de antorcha + la de 3PO = 9 PointLights en total.
+
+// beta: braseros de pie en medio de los campos de pelea (sin luz extra por
+// rendimiento; llama, halo y colisión pequeña). Sirven para flechas de fuego.
+function crearBrasero(x, z) {
+  const grupo = new THREE.Group();
+  grupo.position.set(x, 0, z);
+  const matMetal = new THREE.MeshStandardMaterial({ color: 0x2e2a33, roughness: 0.55, metalness: 0.65 });
+  const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.46, 0.22, 10), matMetal);
+  pie.position.y = 0.11; grupo.add(pie);
+  const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.15, 8), matMetal);
+  poste.position.y = 0.72; grupo.add(poste);
+  const cuenco = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.26, 0.34, 12), matMetal);
+  cuenco.position.y = 1.42; grupo.add(cuenco);
+  const brasas = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 8),
+    new THREE.MeshBasicMaterial({ color: 0xff6a22 }));
+  brasas.position.y = 1.56; brasas.scale.y = 0.45; grupo.add(brasas);
+  const llama = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.95, 12),
+    new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.92 }));
+  llama.position.y = 2.05; grupo.add(llama);
+  const nucleo = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.62, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffe9a8 }));
+  nucleo.position.y = 1.95; grupo.add(nucleo);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: texHalo, color: 0xff8a2a, transparent: true, opacity: 0.55,
+    depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.scale.set(3.1, 3.1, 1); halo.position.y = 2.05; grupo.add(halo);
+  escena.add(grupo);
+  paredes.push({ minX: x - 0.5, maxX: x + 0.5, minZ: z - 0.5, maxZ: z + 0.5 });
+  antorchas.push({ llama: llama, nucleo: nucleo, halo: halo,
+    luz: { intensity: 0 }, fase: Math.random() * 20, base: 0 });
+  fuegosAntorcha.push(new THREE.Vector3(x, 2.0, z));
+}
+crearBrasero(-7, -20); crearBrasero(7, -28);      // Gran Sala
+crearBrasero(-50, -29);                            // Biblioteca
+crearBrasero(48, -30);                             // Jardín
+crearBrasero(-44, 16);                             // Cripta
+crearBrasero(44, 23);                              // Sala de Espejos
+crearBrasero(-7, 24); crearBrasero(7, 16);         // Antecámara
+crearBrasero(-8, 62); crearBrasero(8, 62);         // Sala del Olvido
 
 // ---------------- Polvo y luciérnagas ambientales ----------------
 function crearParticulas(n, color, tam, opacidad) {
@@ -842,8 +1251,8 @@ function crearParticulas(n, color, tam, opacidad) {
   escena.add(puntos);
   return { puntos: puntos, base: base, n: n };
 }
-const polvo = crearParticulas(650, 0xcfd8ee, 0.09, 0.4);
-const luciernagasAmb = crearParticulas(90, 0xffd968, 0.22, 0.85);
+const polvo = crearParticulas(ES_TACTIL ? 320 : 650, 0xcfd8ee, 0.09, 0.4);
+const luciernagasAmb = crearParticulas(ES_TACTIL ? 45 : 90, 0xffd968, 0.22, 0.85);
 
 // ---------------- 3PO, la luciérnaga dorada ----------------
 const po = new THREE.Group();
@@ -877,8 +1286,67 @@ const estela = new THREE.Points(estelaGeo, new THREE.PointsMaterial({
   depthWrite: false, blending: THREE.AdditiveBlending }));
 escena.add(estela);
 let estelaTimer = 0;
+// ---------------- Pausa real (beta) ----------------
+// Reloj de juego: se congela en pausa para que ningún temporizador avance.
+let pausado = false, pausaDesdeReal = 0, pausaAcumulada = 0;
+function ahoraJuego() {
+  return performance.now() - pausaAcumulada - (pausado ? performance.now() - pausaDesdeReal : 0);
+}
+function fijarPausa(nueva) {
+  if (pausado === nueva) return;
+  if (nueva) {
+    pausado = true; pausaDesdeReal = performance.now();
+    limpiarEntradasTactiles(); // ningún dedo queda «pegado» al pausar
+    if (actx && actx.state === "running") actx.suspend(); // música y SFX congelados
+    if ("speechSynthesis" in window) speechSynthesis.pause();
+  } else {
+    pausaAcumulada += performance.now() - pausaDesdeReal;
+    pausado = false;
+    if (actx && actx.state === "suspended" && jugando) actx.resume();
+    if ("speechSynthesis" in window) speechSynthesis.resume();
+  }
+}
+
 // ---------------- Audio: música generativa y SFX ----------------
 let actx = null, master = null, ecoDelay = null, silenciado = false;
+let fbEco = null, salidaEco = null; // beta5: para vaciar la cola del eco al cambiar de modo
+// beta: registro de fuentes SOLO de música para poder cancelarlas al cambiar de zona
+let registrandoMusica = false;
+let fuentesMusica = [];
+function registrarFuenteMusica(osc, ganancia, fin) {
+  if (registrandoMusica)
+    fuentesMusica.push({ osc: osc, ganancia: ganancia, fin: fin || 0 });
+}
+function detenerMusicaProgramada() {
+  if (!actx) return;
+  const t = actx.currentTime;
+  // beta5: la señal del modo anterior ya entró al delay con
+  // retroalimentación (eco/reverb) y seguía repitiéndose varios
+  // segundos sobre el tema nuevo: esa era la cola que se sobreponía.
+  // Se corta la retroalimentación y se silencia la salida del eco un
+  // instante para vaciarlo, y luego se restaura para el modo nuevo.
+  if (fbEco && salidaEco) {
+    try {
+      fbEco.gain.cancelScheduledValues(t);
+      fbEco.gain.setValueAtTime(0, t);
+      fbEco.gain.setValueAtTime(0.42, t + 0.65);
+      salidaEco.gain.cancelScheduledValues(t);
+      salidaEco.gain.setValueAtTime(salidaEco.gain.value, t);
+      salidaEco.gain.linearRampToValueAtTime(0.0001, t + 0.05);
+      salidaEco.gain.setValueAtTime(0.0001, t + 0.6);
+      salidaEco.gain.linearRampToValueAtTime(0.5, t + 1.1);
+    } catch (e) { /* sin eco todavía */ }
+  }
+  fuentesMusica.forEach(function(f) {
+    try {
+      f.ganancia.gain.cancelScheduledValues(t);
+      f.ganancia.gain.setValueAtTime(Math.max(0.0001, f.ganancia.gain.value), t);
+      f.ganancia.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      f.osc.stop(t + 0.08);
+    } catch (e) { /* ya terminó */ }
+  });
+  fuentesMusica.length = 0;
+}
 let modoMusica = "explorar"; // explorar | combate | miniboss | jefe | victoria | silencio
 function iniciarAudio() {
   if (actx) { if (actx.state === "suspended") actx.resume(); return; }
@@ -888,9 +1356,9 @@ function iniciarAudio() {
   master.connect(comp); comp.connect(actx.destination);
   // Reverberación sencilla: delay con retroalimentación y filtro
   ecoDelay = actx.createDelay(1.2); ecoDelay.delayTime.value = 0.34;
-  const fb = actx.createGain(); fb.gain.value = 0.42;
+  const fb = actx.createGain(); fb.gain.value = 0.42; fbEco = fb;
   const filtro = actx.createBiquadFilter(); filtro.type = "lowpass"; filtro.frequency.value = 1800;
-  const salidaEco = actx.createGain(); salidaEco.gain.value = 0.5;
+  salidaEco = actx.createGain(); salidaEco.gain.value = 0.5;
   ecoDelay.connect(filtro); filtro.connect(fb); fb.connect(ecoDelay);
   filtro.connect(salidaEco); salidaEco.connect(master);
   programarMusica();
@@ -907,6 +1375,7 @@ function notaPiano(freq, vol, dur, cuando) {
     g.gain.linearRampToValueAtTime(vol * par[1], t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
     o.connect(g); g.connect(master); g.connect(ecoDelay);
+    registrarFuenteMusica(o, g, t + dur);
     o.start(t); o.stop(t + dur + 0.1);
   });
 }
@@ -919,6 +1388,7 @@ function tono(freq, dur, tipo, vol, deslizarA, cuando) {
   g.gain.setValueAtTime(vol || 0.12, t);
   g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
   o.connect(g); g.connect(master); g.connect(ecoDelay);
+  registrarFuenteMusica(o, g, t + dur);
   o.start(t); o.stop(t + dur + 0.05);
 }
 let bufferRuido = null;
@@ -938,6 +1408,7 @@ function ruidoSonoro(dur, vol, freqFiltro, tipoFiltro, cuando) {
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
   fuente.connect(f); f.connect(g); g.connect(master);
+  registrarFuenteMusica(fuente, g, t + dur);
   fuente.start(t); fuente.stop(t + dur + 0.05);
 }
 // SFX
@@ -945,12 +1416,97 @@ const sfxEspadazo = () => { ruidoSonoro(0.18, 0.16, 2400, "bandpass"); tono(1150
 const sfxGolpe = () => { tono(150, 0.16, "square", 0.14, 65); ruidoSonoro(0.12, 0.1, 500, "lowpass"); };
 const sfxDano = () => { tono(240, 0.28, "sawtooth", 0.15, 85); ruidoSonoro(0.2, 0.08, 700, "lowpass"); };
 const sfxRecoger = () => { notaPiano(880, 0.16, 1.6); notaPiano(1318, 0.13, 2, actx ? actx.currentTime + 0.13 : 0); };
-const sfxRecuerdo = () => { [659, 880, 1108, 1318].forEach((f, i) =>
-  notaPiano(f, 0.15, 2.6, actx ? actx.currentTime + i * 0.16 : 0)); };
+const sfxRecuerdo = () => { registrandoMusica = true;
+  [659, 880, 1108, 1318].forEach((f, i) =>
+  notaPiano(f, 0.15, 2.6, actx ? actx.currentTime + i * 0.16 : 0));
+  registrandoMusica = false; };
 const sfxEco = () => { tono(1568, 1.8, "sine", 0.16); tono(2093, 1.5, "sine", 0.08);
   tono(784, 2.2, "triangle", 0.1); };
-const sfxPuerta = () => { ruidoSonoro(2.2, 0.3, 110, "lowpass"); tono(55, 2.2, "sine", 0.3, 38);
-  tono(392, 1.6, "triangle", 0.1, null, actx ? actx.currentTime + 0.7 : 0); };
+// Puerta del jefe: madera vieja y pesada hundiéndose en la piedra.
+// Dura lo que la animación: de y=2.7 a y=-2.8 a 0.85/s ≈ 6.47 s,
+// con golpe sordo final justo cuando termina de abrirse.
+// Todo se programa en tiempo de AudioContext: la pausa lo suspende
+// junto con la animación y el silencio (M) lo corta vía master.
+const sfxPuerta = () => {
+  if (!actx || silenciado) return;
+  const t0 = actx.currentTime;
+  const DUR = 6.47; // sincronizado con puertaAbriéndose en el bucle
+  if (!bufferRuido) {
+    bufferRuido = actx.createBuffer(1, actx.sampleRate * 1.5, actx.sampleRate);
+    const datos = bufferRuido.getChannelData(0);
+    for (let i = 0; i < datos.length; i++) datos[i] = Math.random() * 2 - 1;
+  }
+  // Ruido con envolvente propia (ataque, cuerpo y caída)
+  function ruidoEnv(inicio, dur, vol, freq, tipo, q, ataque) {
+    const fuente = actx.createBufferSource(); fuente.buffer = bufferRuido; fuente.loop = true;
+    const f = actx.createBiquadFilter(); f.type = tipo; f.frequency.value = freq; f.Q.value = q || 0.9;
+    const g = actx.createGain();
+    const t = t0 + inicio;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + (ataque || 0.15));
+    g.gain.setValueAtTime(vol, t + Math.max(ataque || 0.15, dur - 0.35));
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    fuente.connect(f); f.connect(g); g.connect(master); g.connect(ecoDelay);
+    fuente.start(t); fuente.stop(t + dur + 0.05);
+    return f;
+  }
+  // Crujido/chirrido: diente de sierra que baja de tono a trompicones,
+  // con vibrato irregular y volumen que se atasca y suelta (stick-slip)
+  function crujido(inicio, dur, f0, f1, vol, freqFiltro) {
+    const t = t0 + inicio;
+    const o = actx.createOscillator(); o.type = "sawtooth";
+    o.frequency.setValueAtTime(f0, t);
+    const pasos = 7;
+    for (let i = 1; i <= pasos; i++) {
+      const frac = i / pasos;
+      const f = f0 * Math.pow(f1 / f0, frac) * (0.92 + Math.random() * 0.16);
+      o.frequency.exponentialRampToValueAtTime(Math.max(30, f), t + dur * frac);
+    }
+    const lfo = actx.createOscillator(); lfo.type = "sine";
+    lfo.frequency.setValueAtTime(9 + Math.random() * 9, t);
+    lfo.frequency.linearRampToValueAtTime(5 + Math.random() * 6, t + dur);
+    const lfoG = actx.createGain(); lfoG.gain.value = f0 * 0.07;
+    lfo.connect(lfoG); lfoG.connect(o.frequency);
+    const filtro = actx.createBiquadFilter(); filtro.type = "bandpass";
+    filtro.frequency.setValueAtTime(freqFiltro, t);
+    filtro.frequency.exponentialRampToValueAtTime(freqFiltro * 0.55, t + dur);
+    filtro.Q.value = 6;
+    const g = actx.createGain();
+    const curva = new Float32Array(48);
+    for (let i = 0; i < curva.length; i++) {
+      const frac = i / (curva.length - 1);
+      const ventana = Math.sin(Math.PI * Math.min(1, frac * 1.08));
+      curva[i] = Math.max(0.0001, vol * ventana * (0.35 + Math.random() * 0.85));
+    }
+    g.gain.setValueCurveAtTime(curva, t, dur);
+    o.connect(filtro); filtro.connect(g); g.connect(master); g.connect(ecoDelay);
+    o.start(t); o.stop(t + dur + 0.05);
+    lfo.start(t); lfo.stop(t + dur + 0.05);
+  }
+  // 1) Pestillo y primer empujón: golpe de madera y goznes que despiertan
+  ruidoEnv(0, 0.35, 0.22, 650, "bandpass", 1.2, 0.01);
+  tono(110, 0.4, "sine", 0.3, 52, t0);
+  crujido(0.08, 1.1, 840, 470, 0.05, 1500);
+  // 2) Arrastre grave de la puerta pesada sobre la piedra, todo el recorrido
+  ruidoEnv(0.1, DUR - 0.1, 0.16, 130, "lowpass", 0.7, 0.5);
+  ruidoEnv(0.1, DUR - 0.1, 0.05, 520, "bandpass", 2.5, 0.6);
+  tono(48, DUR, "sine", 0.16, 34, t0 + 0.1);
+  // 3) Crujidos de la madera y rechinidos de gozne durante la bajada
+  crujido(0.5, 1.6, 210, 105, 0.11, 620);
+  crujido(1.7, 1.3, 720, 390, 0.045, 1300);
+  crujido(2.5, 1.9, 175, 88, 0.12, 540);
+  crujido(3.9, 1.2, 610, 340, 0.04, 1150);
+  crujido(4.6, 1.7, 150, 76, 0.11, 470);
+  crujido(5.7, 0.75, 520, 300, 0.035, 1000);
+  // 4) Golpe sordo final: la puerta asienta en el suelo al terminar
+  const tFin = t0 + DUR;
+  tono(72, 0.9, "sine", 0.5, 30, tFin);
+  tono(185, 0.28, "triangle", 0.22, 82, tFin);
+  ruidoEnv(DUR, 0.55, 0.3, 190, "lowpass", 0.8, 0.01);
+  ruidoEnv(DUR, 0.22, 0.14, 820, "bandpass", 1.4, 0.01);
+  // Eco mágico breve que ya tenía la puerta, ahora tras el golpe
+  tono(392, 1.6, "triangle", 0.09, null, tFin + 0.25);
+};
 const sfxSombraMuere = () => { tono(720, 0.9, "sine", 0.13, 140); ruidoSonoro(0.9, 0.1, 1500, "highpass"); };
 const sfxPaso = () => ruidoSonoro(0.09, 0.045, 320, "lowpass");
 const sfxOnda = () => { tono(90, 1.1, "sine", 0.32, 42); ruidoSonoro(1, 0.16, 240, "lowpass"); };
@@ -959,7 +1515,9 @@ const sfxVictoria = () => { [523, 659, 784, 1047, 1318].forEach((f, i) =>
   notaPiano(f, 0.18, 3.2, actx ? actx.currentTime + i * 0.22 : 0)); };
 const sfxEscudo = () => { tono(620, 0.22, "square", 0.1, 310); ruidoSonoro(0.14, 0.12, 3200, "highpass"); };
 const sfxParry = () => { tono(1568, 0.5, "sine", 0.18); tono(2093, 0.65, "sine", 0.14, null, actx ? actx.currentTime + 0.06 : 0); ruidoSonoro(0.2, 0.1, 4200, "highpass"); };
-const sfxCofre = () => { ruidoSonoro(0.5, 0.14, 420, "lowpass"); [784, 988, 1175].forEach((f,i)=>notaPiano(f,0.13,1.8,actx?actx.currentTime+0.18+i*0.13:0)); };
+const sfxCofre = () => { registrandoMusica = true;
+  ruidoSonoro(0.5, 0.14, 420, "lowpass"); [784, 988, 1175].forEach((f,i)=>notaPiano(f,0.13,1.8,actx?actx.currentTime+0.18+i*0.13:0));
+  registrandoMusica = false; };
 const sfxProyectil = () => tono(880, 0.35, "sawtooth", 0.05, 330);
 const sfxPiedra = () => { tono(95, 0.2, "square", 0.16, 55); ruidoSonoro(0.16, 0.14, 380, "lowpass"); };
 const sfxArcoTensar = () => { ruidoSonoro(0.5, 0.05, 700, "bandpass"); tono(180, 0.5, "sawtooth", 0.025, 320); };
@@ -967,11 +1525,36 @@ const sfxFlecha = () => { ruidoSonoro(0.22, 0.16, 2800, "bandpass"); tono(1400, 
 const sfxFlechaImpacto = () => { tono(220, 0.16, "square", 0.12, 90); ruidoSonoro(0.14, 0.12, 900, "lowpass"); };
 const sfxBarreraRompe = () => { ruidoSonoro(0.9, 0.2, 3600, "highpass"); [1568,2093,2637].forEach((f,i)=>tono(f,1.1,"sine",0.12,null,actx?actx.currentTime+i*0.09:0)); };
 const sfxOrbe = () => tono(520, 0.55, "sawtooth", 0.07, 180);
+// beta5: portal final — apertura mística y campanitas etéreas
+const sfxPortalApertura = () => {
+  if (!actx || silenciado) return;
+  const t0 = actx.currentTime;
+  tono(98, 3.2, "sine", 0.22, 196, t0);
+  tono(196, 3.0, "triangle", 0.1, 392, t0 + 0.15);
+  ruidoSonoro(2.6, 0.07, 2400, "bandpass", t0);
+  [880, 1108, 1318, 1760, 2217].forEach(function(f, i) {
+    notaPiano(f, 0.11, 3.4, t0 + 0.25 + i * 0.32);
+    tono(f * 2, 2.2, "sine", 0.035, null, t0 + 0.25 + i * 0.32);
+  });
+};
+const NOTAS_PORTAL = [1047, 1318, 1568, 1760, 2093, 2637];
 const sfxTeletransporte = () => { tono(240, 0.5, "sine", 0.14, 1200); ruidoSonoro(0.5, 0.1, 2000, "bandpass"); };
+const sfxIgnicion = () => { ruidoSonoro(0.45, 0.18, 900, "bandpass"); tono(520, 0.4, "sawtooth", 0.05, 980); };
 const sfxEspadaAmanecer = () => { ruidoSonoro(0.22, 0.14, 3400, "bandpass"); tono(1568, 0.5, "sine", 0.1, 2093); };
+// beta4: guardado (arpita cálida) y corazones extra (fanfarria suave)
+const sfxGuardado = () => { registrandoMusica = true;
+  [659, 880, 1108].forEach((f, i) =>
+  notaPiano(f, 0.15, 2.2, actx ? actx.currentTime + i * 0.14 : 0));
+  registrandoMusica = false; };
+const sfxCorazones = () => { registrandoMusica = true;
+  [523, 659, 784, 1047].forEach((f, i) =>
+  notaPiano(f, 0.17, 2.8, actx ? actx.currentTime + i * 0.16 : 0));
+  tono(1318, 1.4, "sine", 0.08, null, actx ? actx.currentTime + 0.65 : 0);
+  registrandoMusica = false; };
 function golpeDePelea(esJefe) {
   // Interrupción: golpe seco que corta el ambiente y arranca el tema de pelea
   if (!actx || silenciado) return;
+  registrandoMusica = true;
   tono(esJefe ? 65 : 82, 1.4, "sine", 0.42, 38);
   ruidoSonoro(0.7, 0.2, 300, "lowpass");
   [esJefe ? 146.8 : 164.8, esJefe ? 220 : 246.9, esJefe ? 293.7 : 329.6].forEach(function(f, i) {
@@ -981,8 +1564,20 @@ function golpeDePelea(esJefe) {
     tono(f, 2.4, "triangle", 0.06, null, actx.currentTime + 0.25 + i * 0.18);
     tono(f * 1.005, 2.4, "sine", 0.05, null, actx.currentTime + 0.25 + i * 0.18);
   });
+  registrandoMusica = false;
   pasoMusica = 0;
   siguienteNota = actx.currentTime + 0.55;
+}
+// beta: ÚNICA vía para cambiar de modo: cancela lo programado del modo anterior
+let generacionMusica = 0;
+function cambiarModoMusica(nuevo) {
+  if (nuevo === modoMusica) return;
+  detenerMusicaProgramada(); // ninguna nota del modo anterior sobrevive al cambio
+  generacionMusica++;
+  modoMusica = nuevo;
+  pasoMusica = 0;
+  if (actx) siguienteNota = actx.currentTime + 0.08;
+  if (nuevo === "jefe" || nuevo === "miniboss") golpeDePelea(nuevo === "jefe");
 }
 const sfxDerrota = () => { [392, 330, 262, 196].forEach((f, i) =>
   notaPiano(f, 0.16, 3, actx ? actx.currentTime + i * 0.34 : 0)); };
@@ -1005,8 +1600,11 @@ const ACORDES_JEFE = [
 let pasoMusica = 0, siguienteNota = 0;
 function programarMusica() {
   if (!actx) return;
+  const generacion = generacionMusica;
+  registrandoMusica = true;
   const ahora = actx.currentTime;
   if (siguienteNota < ahora) siguienteNota = ahora + 0.1;
+  fuentesMusica = fuentesMusica.filter(function(f) { return f.fin > ahora - 0.1; }); // beta5: podar solo las ya terminadas
   while (siguienteNota < ahora + 0.7) {
     if (!silenciado && modoMusica !== "silencio") {
       const enJefe = modoMusica === "jefe";
@@ -1059,6 +1657,8 @@ function programarMusica() {
       break;
     }
   }
+  registrandoMusica = false;
+  if (generacion !== generacionMusica) detenerMusicaProgramada();
   setTimeout(programarMusica, 220);
 }
 // ---------------- Estado del juego ----------------
@@ -1076,11 +1676,15 @@ let terminado = false;
 let ultimoDano = 0;
 let jefeActivo = false;
 let minibossActivo = false;
+let enZonaJefe = false, enZonaGuardian = false, enZonaCapitan = false, combateHasta = 0;
 let dialogoJefeDicho = false;
 let dialogoSombraDicho = false;
 // v3: inventario, arco, espada mejorada y espejo
 let tieneArco = false, espadaAmanecer = false, danoEspada = 1;
 let minibossEspejosVencido = false, espejoMirado = false;
+// beta4: punto de guardado tras miniboss y bonus de corazones
+let puntoGuardado = null;      // instantánea del estado (o null si aún no hay)
+let corazonesExtra = false;    // +3 corazones al limpiar todo menos el jefe
 let inventarioAbierto = false, tensandoArco = false, tensionArco = 0, tensionDesde = 0;
 const OBJETOS = [
   { id:"espada", icono:"🗡️", nombre:"Espada del Eco", desc:"Tu espada. Click izquierdo para atacar con la hoja." },
@@ -1108,16 +1712,17 @@ function refrescarHotbar(mostrarNombre) {
   if (!hb) return;
   hb.innerHTML = OBJETOS.map(function(o, i) {
     const cant = o.id === "pocion" ? pociones : (o.id === "llave" ? llaves : "");
-    const icono = (o.id === "espada" && espadaAmanecer) ? "🌅" : o.icono;
+    const icono = (o.id === "espada" && espadaAmanecer) ? "🌑" : o.icono;
     return '<div class="ranura' + (i === ranuraActiva ? " activa" : "") +
-      (objetoDesbloqueado(o.id) ? "" : " bloqueada") + '"><span class="num">' + (i+1) +
+      (objetoDesbloqueado(o.id) ? "" : " bloqueada") + '" data-ranura="' + i +
+      '" role="button" aria-label="' + o.nombre + '"><span class="num">' + (i+1) +
       '</span>' + icono + (cant !== "" ? '<span class="cant">' + cant + '</span>' : "") + "</div>";
   }).join("");
   if (mostrarNombre) {
     const el = document.getElementById("nombreObjeto");
     el.textContent = nombreObjetoActual();
     el.style.opacity = 1;
-    nombreObjetoHasta = performance.now() + 1800;
+    nombreObjetoHasta = ahoraJuego() + 1800;
   }
   refrescarPanelInventario();
 }
@@ -1126,13 +1731,14 @@ function refrescarPanelInventario() {
   if (!rej) return;
   rej.innerHTML = OBJETOS.map(function(o, i) {
     const nombre = (o.id === "espada" && espadaAmanecer) ? "Espada del Amanecer" : o.nombre;
-    const icono = (o.id === "espada" && espadaAmanecer) ? "🌅" : o.icono;
+    const icono = (o.id === "espada" && espadaAmanecer) ? "🌑" : o.icono;
     return '<div class="celdaInv' + (i === ranuraActiva ? " activa" : "") +
-      (objetoDesbloqueado(o.id) ? "" : " bloqueada") + '">' + icono +
+      (objetoDesbloqueado(o.id) ? "" : " bloqueada") + '" data-ranura="' + i +
+      '" role="button" aria-label="' + nombre + '">' + icono +
       "<small>" + nombre + "</small></div>";
   }).join("");
   document.getElementById("descInventario").textContent =
-    nombreObjetoActual() + " — " + OBJETOS[ranuraActiva].desc;
+    nombreObjetoActual() + " — " + (ES_TACTIL ? textoParaTactil(OBJETOS[ranuraActiva].desc) : OBJETOS[ranuraActiva].desc);
 }
 function seleccionarRanura(i, anunciar) {
   ranuraActiva = ((i % OBJETOS.length) + OBJETOS.length) % OBJETOS.length;
@@ -1149,10 +1755,15 @@ function recorrerInventario(dir) {
 }
 function abrirInventario(abrir) {
   inventarioAbierto = abrir;
+  if (abrir) fijarPausa(true); // beta: el inventario pausa de verdad;
+  // al cerrar se reanuda cuando vuelve el pointer lock (PC) o al instante (móvil)
   document.getElementById("panelInventario").classList.toggle("oculto", !abrir);
   refrescarPanelInventario();
-  if (abrir) { if (document.exitPointerLock) document.exitPointerLock(); }
-  else if (jugando && !terminado) renderer.domElement.requestPointerLock();
+  if (abrir) { if (!ES_TACTIL && document.exitPointerLock) document.exitPointerLock(); }
+  else if (jugando && !terminado) {
+    if (ES_TACTIL) fijarPausa(false);
+    else solicitarBloqueoPuntero();
+  }
 }
 
 const elObjetivo = document.getElementById("objetivo");
@@ -1196,6 +1807,7 @@ function actualizarHUD() {
 // ---------------- Diálogos de 3PO y Muse ----------------
 const colaDialogos = [];
 let dialogoActual = null, dialogoHasta = 0;
+let dialogosVisibles = true; // móvil: interruptor en el menú de pausa
 function hablarVoz(texto, quien) {
   if (!vocesActivas || !("speechSynthesis" in window)) return;
   try {
@@ -1213,7 +1825,61 @@ function hablarVoz(texto, quien) {
 }
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
 function decir(quien, texto, duracion) {
-  colaDialogos.push({ quien: quien, texto: texto, duracion: duracion || Math.max(3400, texto.length * 62) });
+  if (ES_TACTIL) texto = textoParaTactil(texto);
+  // Nunca apilar la misma línea dos veces seguidas en la cola.
+  if (dialogoActual && dialogoActual.quien === quien && dialogoActual.texto === texto) return;
+  if (colaDialogos.some(function(d) { return d.quien === quien && d.texto === texto; })) return;
+  let dur = duracion || Math.max(3400, texto.length * 62);
+  // En móvil los diálogos se van solos mucho antes: no tapan la pelea.
+  if (ES_TACTIL) dur = Math.min(dur, Math.max(2200, Math.min(4200, texto.length * 42)));
+  colaDialogos.push({ quien: quien, texto: texto, duracion: dur });
+}
+// ---- Diálogos por bloques de historia (movil3) ----
+// Regla: cada bloque automático suena UNA vez en toda la partida y
+// después hay silencio hasta la siguiente etapa. Solo los NPC repiten
+// su línea corta si el jugador les habla de nuevo (interacción).
+// El registro se guarda en el punto de guardado y al restaurar se
+// fusiona sin borrar: lo ya oído no vuelve a salir tras morir.
+// Al reiniciar la partida completa (recargar) el registro nace vacío.
+const bloquesDialogoDichos = {};
+function encolarLineaDialogo(linea) {
+  if (Array.isArray(linea)) { decir(linea[0], linea[1], linea[2]); return; }
+  const texto = ES_TACTIL ? textoParaTactil(linea.texto) : linea.texto;
+  colaDialogos.push({ quien: linea.quien, quienNombre: linea.quienNombre,
+    texto: texto, duracion: linea.duracion || Math.max(4200, texto.length * 68) });
+}
+function decirBloque(id, lineas) {
+  if (bloquesDialogoDichos[id]) return false;
+  bloquesDialogoDichos[id] = true; // marcar antes de encolar: sin reentradas
+  lineas.forEach(encolarLineaDialogo);
+  return true;
+}
+function decirUnaVez(id, quien, texto, duracion) {
+  return decirBloque(id, [[quien, texto, duracion]]);
+}
+// Sonido de inicio de diálogo, distinto por personaje: un blip corto
+// y bajito al empezar cada línea. Respeta silencio (M, vía tono/master),
+// pausa (actualizarDialogos no corre en pausa y aquí se comprueba) y
+// diálogos ocultos en móvil (sin blip; la voz sí puede seguir).
+function sfxInicioDialogo(quien, quienNombre) {
+  if (!actx || silenciado || pausado) return;
+  if (ES_TACTIL && !dialogosVisibles) return;
+  const t = actx.currentTime;
+  if (quien === "3PO") {          // campanita aguda dorada
+    tono(1568, 0.22, "sine", 0.045, null, t);
+    tono(2093, 0.3, "sine", 0.03, null, t + 0.07);
+  } else if (quien === "Muse") {  // nota media de brújula que sube
+    tono(587, 0.16, "triangle", 0.05, 880, t);
+  } else if (quien === "npc") {   // tono suave, distinto por NPC
+    const nombre = quienNombre || "";
+    const f = nombre.indexOf("AURELIA") >= 0 ? 880 :
+              nombre.indexOf("TOMÁS") >= 0 ? 659 :
+              nombre.indexOf("ELÍAS") >= 0 ? 523 : 740;
+    tono(f, 0.2, "triangle", 0.04, null, t);
+  } else {                        // eco: grave y lejano
+    tono(196, 0.4, "sine", 0.055, 147, t);
+    tono(98, 0.5, "sine", 0.04, null, t);
+  }
 }
 function actualizarDialogos(ahora) {
   if (dialogoActual && ahora > dialogoHasta) {
@@ -1228,11 +1894,43 @@ function actualizarDialogos(ahora) {
     else if (dialogoActual.quienNombre) { quien.textContent = dialogoActual.quienNombre; quien.className = "quien npc"; }
     else { quien.textContent = "☾ un eco lejano"; quien.className = "quien eco"; }
     elDialogo.querySelector(".texto").textContent = dialogoActual.texto;
+    sfxInicioDialogo(dialogoActual.quien, dialogoActual.quienNombre);
     hablarVoz(dialogoActual.texto, dialogoActual.quien);
-    elDialogo.classList.add("visible");
-    dialogoHasta = ahora + dialogoActual.duracion;
+    // Ocultos en móvil: la caja no sale, pero la voz y la cola siguen su curso.
+    if (!ES_TACTIL || dialogosVisibles) elDialogo.classList.add("visible");
+    let dur = dialogoActual.duracion;
+    if (ES_TACTIL) dur = Math.min(dur, Math.max(2400, Math.min(4500, dialogoActual.texto.length * 45)));
+    dialogoHasta = ahora + dur;
   }
 }
+// Móvil: tocar la caja avanza al siguiente diálogo; la ✕ los cierra todos.
+function avanzarDialogo(cerrarTodos) {
+  if (!ES_TACTIL) return;
+  dialogoActual = null;
+  dialogoHasta = 0;
+  if (cerrarTodos) colaDialogos.length = 0;
+  elDialogo.classList.remove("visible");
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+elDialogo.addEventListener("click", () => avanzarDialogo(false));
+document.getElementById("cerrarDialogo").addEventListener("click", (e) => {
+  e.stopPropagation(); // la ✕ cierra todo, no solo avanza uno
+  avanzarDialogo(true);
+});
+const elOpcionDialogos = document.getElementById("opcionDialogos");
+function refrescarOpcionDialogos() {
+  elOpcionDialogos.textContent = dialogosVisibles ? "💬 Diálogos: sí" : "💬 Diálogos: no";
+}
+elOpcionDialogos.addEventListener("click", (e) => {
+  e.stopPropagation(); // tocar la opción no reanuda el juego
+  e.preventDefault();
+  if (!ES_TACTIL) return;
+  dialogosVisibles = !dialogosVisibles;
+  refrescarOpcionDialogos();
+  if (!dialogosVisibles) elDialogo.classList.remove("visible");
+  else if (dialogoActual) elDialogo.classList.add("visible");
+});
+refrescarOpcionDialogos();
 let fraseHasta = 0;
 function mostrarFrase(texto, ahora) {
   elFrase.textContent = "«" + texto + "»";
@@ -1509,8 +2207,10 @@ function actualizarEspejo(dt, ahora) {
   if (!espejoMirado && jugando &&
       Math.hypot(camara.position.x - ESPEJO.x, camara.position.z - ESPEJO.z) < 4.6) {
     espejoMirado = true;
-    decir("3PO", "Mírate… capa, bufanda y esa cara de «no recuerdo nada». Así eres tú. ✦");
-    decir("Muse", "Guapo el héroe. Mi aguja lo aprueba. La capa le da un aire… de brújula elegante.");
+    decirBloque("espejo", [
+      ["3PO", "Mírate… capa, bufanda y cara de «no recuerdo nada». Así eres tú. ✦"],
+      ["Muse", "Guapo el héroe. Mi aguja lo aprueba."]
+    ]);
   }
 }
 
@@ -1563,21 +2263,27 @@ class Sombra {
     opciones = opciones || {};
     this.esJefe = !!opciones.esJefe;
     this.esPrincipal = !!opciones.esPrincipal;
+    this.esInvocada = !!opciones.invocada; // beta5: sombras invocadas por El Olvido
     this.tipo = opciones.tipo || (this.esJefe ? "jefe" : "sombra");
     this.esMiniboss = this.tipo === "guardian" || this.tipo === "capitan";
-    this.vidaMax = this.esJefe ? 34 : (opciones.vida ||
-      (this.tipo === "centinela" ? 8 : this.tipo === "guardian" ? 18 : this.tipo === "capitan" ? 13 :
+    this.vidaMax = this.esJefe ? 120 : (opciones.vida ||
+      (this.tipo === "centinela" ? 5 : this.tipo === "guardian" ? 12 : this.tipo === "capitan" ? 9 :
        this.tipo === "murcielago" ? 2 : this.tipo === "arquero" ? 3 : 3));
     this.vida = this.vidaMax;
-    this.dano = this.esJefe ? 4 : (this.tipo === "centinela" || this.esMiniboss ? 2 : 1);
+    this.dano = this.esJefe ? 5 : (this.tipo === "centinela" || this.esMiniboss ? 2 : 1);
     this.velocidad = this.esJefe ? 2.35 :
       (this.tipo === "centinela" ? 1.15 : this.tipo === "murcielago" ? 3.6 :
        this.tipo === "arquero" ? 1.9 : this.esMiniboss ? 2.0 : 2.15);
     this.proximoDisparo = 0;
+    this.proximoProyectilInvocada = 0; this.avisoProyectilDado = false;
     this.embistiendoHasta = 0;
     this.hogar = new THREE.Vector3(x, 0, z);
     this.aturdidaHasta = 0;
     this.flash = 0;
+    this.flashRojoHasta = 0;
+    this.quemaduraHasta = 0;
+    this.proximaQuemadura = 0;
+    this.materialesFlash = [];
     this.fase = Math.random() * 20;
     this.muerta = false;
     this.fase2 = false;
@@ -1660,14 +2366,19 @@ class Sombra {
     }
     // Variantes por tipo de enemigo
     if (this.tipo === "centinela" || this.esMiniboss) {
-      this.matCuerpo.color.setHex(0x55506a);
+      // Armadura de metal oscuro: placas y emblema, nada que ver con la pared
+      this.matCuerpo.map = texArmadura;
+      this.matCuerpo.color.setHex(0xffffff);
+      this.matCuerpo.metalness = 0.65;
+      this.matCuerpo.roughness = 0.42;
       this.matCuerpo.opacity = 1;
-      this.matCuerpo.emissive.setHex(this.esMiniboss ? 0x3a2408 : 0x14101f);
+      this.matCuerpo.emissive.setHex(this.esMiniboss ? 0x2a1a05 : 0x0d0a1a);
+      this.matCuerpo.needsUpdate = true;
       const hombreras = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 0.9), this.matCuerpo);
       hombreras.position.y = 2.05; this.grupo.add(hombreras);
-      const escudoPiedra = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.7, 0.22),
-        new THREE.MeshStandardMaterial({ map: texPared, roughness: 0.9, color: 0xd8d0ea }));
-      escudoPiedra.position.set(0, 1.35, 0.62); this.grupo.add(escudoPiedra);
+      const escudoMetal = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.7, 0.22),
+        new THREE.MeshStandardMaterial({ map: texArmadura, roughness: 0.38, metalness: 0.75 }));
+      escudoMetal.position.set(0, 1.35, 0.62); this.grupo.add(escudoMetal);
       if (this.esMiniboss) {
         const lanza = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 3.4, 8),
           new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.4, metalness: 0.7 }));
@@ -1690,7 +2401,8 @@ class Sombra {
       });
     }
     if (this.tipo === "arquero" || this.tipo === "capitan") {
-      this.matCuerpo.color.setHex(0x14261e);
+      // El Capitán conserva su armadura metálica (solo un leve tinte verdoso)
+      this.matCuerpo.color.setHex(this.tipo === "capitan" ? 0xcfe8d8 : 0x14261e);
       this.matOjos.color.setHex(0xa8ffc9);
       const arco = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.05, 8, 20, Math.PI * 1.25),
         new THREE.MeshStandardMaterial({ color: 0x6e4a2f, roughness: 0.8 }));
@@ -1706,10 +2418,52 @@ class Sombra {
     this.grupo.add(sombraSuelo);
     this.grupo.scale.setScalar(escala);
     escena.add(this.grupo);
+    // beta: materiales propios por enemigo para el flash rojo sin teñir a otros
+    this.grupo.traverse((obj) => {
+      if (obj.isMesh && obj.material && obj !== sombraSuelo) {
+        obj.material = obj.material.clone();
+        const m = obj.material;
+        this.materialesFlash.push({ mat: m,
+          color: m.color ? m.color.getHex() : null,
+          emissive: m.emissive ? m.emissive.getHex() : null,
+          emissiveIntensity: m.emissiveIntensity });
+      }
+    });
+    // matCuerpo/matOjos apuntan a los clones ya instalados
+    this.matCuerpo = manto.material;
+    this.matOjos = this.grupo.children.find(c => c.isMesh && c.material && c.geometry && c.geometry.type === "SphereGeometry" && c.position.y === 2.46)?.material || this.matOjos;
     this.marcador = crearMarcador(this.esJefe ? 0xc9a8ff : 0x8fb8ff);
+    if (this.esInvocada) { // beta5: halo de carga que avisa antes de disparar
+      this.haloCarga = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: texHalo, color: 0x8fd4ff, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending }));
+      this.haloCarga.scale.set(0.4, 0.4, 1);
+      this.haloCarga.position.set(0, 1.85, 0.45);
+      this.grupo.add(this.haloCarga);
+    }
     sombras.push(this);
   }
   posicion() { return this.grupo.position; }
+  // beta: tinte rojo brillante breve al recibir daño (reinicia con cada golpe)
+  recibirFlashRojo(ahora) {
+    this.flashRojoHasta = ahora + 450;
+    this.flash = 0.2;
+    this.materialesFlash.forEach(function(r) {
+      if (r.color !== null) r.mat.color.setHex(0xff2a1e);
+      if (r.emissive !== null) { r.mat.emissive.setHex(0xff1808); r.mat.emissiveIntensity = 1.7; }
+    });
+  }
+  tinteQuemadura() {
+    this.materialesFlash.forEach(function(r) {
+      if (r.emissive !== null) { r.mat.emissive.setHex(0xcc4400); r.mat.emissiveIntensity = 1.1; }
+    });
+  }
+  restaurarColor() {
+    this.materialesFlash.forEach(function(r) {
+      if (r.color !== null) r.mat.color.setHex(r.color);
+      if (r.emissive !== null) { r.mat.emissive.setHex(r.emissive); r.mat.emissiveIntensity = r.emissiveIntensity; }
+    });
+  }
   actualizar(dt, ahora) {
     if (this.muerta) return;
     const pos = this.grupo.position;
@@ -1727,11 +2481,23 @@ class Sombra {
     }
     if (this.flash > 0) {
       this.flash -= dt;
-      this.matCuerpo.emissiveIntensity = 0.7 + Math.max(0, this.flash) * 9;
       const s = (this.esJefe ? 2.15 : this.esMiniboss ? 1.55 : this.tipo === "centinela" ? 1.3 : this.tipo === "murcielago" ? 0.62 : 1) * (1 + Math.max(0, this.flash) * 0.35);
       this.grupo.scale.setScalar(s);
-    } else {
-      this.matCuerpo.emissiveIntensity = this.esJefe && this.fase2 ? 1.25 : 0.7;
+    }
+    // beta: fin del flash rojo / tinte naranja mientras arde
+    if (this.flashRojoHasta && ahora >= this.flashRojoHasta) {
+      this.flashRojoHasta = 0;
+      this.restaurarColor();
+      if (ahora < this.quemaduraHasta) this.tinteQuemadura();
+    }
+    if (ahora < this.quemaduraHasta && ahora >= this.proximaQuemadura && !this.muerta) {
+      this.proximaQuemadura = ahora + 1000;
+      this.vida -= 1;
+      this.recibirFlashRojo(ahora);
+      explosion(new THREE.Vector3(pos.x, 2.0, pos.z), 0xff7a22, 26, 2.6, 0.2);
+      if (this.esJefe || this.esMiniboss) actualizarBarraJefe(this);
+      if (this.vida <= 0) { derrotarSombra(this, ahora); return; }
+      if (this.esJefe) revisarFaseJefe();
     }
     const aturdida = ahora < this.aturdidaHasta;
     if (aturdida) this.grupo.rotation.z = Math.sin(t * 14) * 0.09;
@@ -1751,6 +2517,37 @@ class Sombra {
         dist > 6 && dist < 24 && ahora > this.proximoDisparo) {
       this.proximoDisparo = ahora + (this.tipo === "capitan" ? 1900 : 2600) + Math.random() * 900;
       lanzarProyectil(this);
+    }
+
+    // beta5: las sombras invocadas por El Olvido también lanzan
+    // proyectiles brillantes (más pequeños y lentos que sus orbes),
+    // con aviso visual/sonoro de carga: bloqueables y esquivables.
+    if (this.esInvocada && jefeActivo && !jefe.muerta && !aturdida && !terminado && jugando &&
+        dist > 5 && dist < 27) {
+      if (!this.proximoProyectilInvocada)
+        this.proximoProyectilInvocada = ahora + 1800 + Math.random() * 1400;
+      const falta = this.proximoProyectilInvocada - ahora;
+      if (falta < 480 && falta > 0) { // carga: halo azul que crece
+        if (!this.avisoProyectilDado) {
+          this.avisoProyectilDado = true;
+          tono(660, 0.45, "sine", 0.05, 1180);
+        }
+        if (this.haloCarga) {
+          const carga = 1 - falta / 480;
+          this.haloCarga.material.opacity = 0.35 + carga * 0.6;
+          const esc = 0.4 + carga * 1.1;
+          this.haloCarga.scale.set(esc, esc, 1);
+        }
+      } else if (falta <= 0) {
+        this.proximoProyectilInvocada = ahora + 3400 + Math.random() * 1300;
+        this.avisoProyectilDado = false;
+        if (this.haloCarga) this.haloCarga.material.opacity = 0;
+        lanzarProyectilInvocada(this);
+      }
+    } else if (this.haloCarga && this.haloCarga.material.opacity > 0) {
+      this.haloCarga.material.opacity = 0;
+      this.avisoProyectilDado = false;
+      if (this.esInvocada) this.proximoProyectilInvocada = 0; // reprograma al volver a tener tiro
     }
 
     if (!aturdida && !terminado) {
@@ -1785,15 +2582,20 @@ class Sombra {
     // Jefe v3: orbes de olvido, vuelo y teletransporte
     if (this.esJefe && jefeActivo && !terminado && jugando) {
       if (!aturdida && ahora > this.proximoOrbe && dist > 5) {
-        this.proximoOrbe = ahora + (this.fase2 ? 2400 : 3400);
+        this.proximoOrbe = ahora + (this.fase2 ? 2100 : 3000);
         lanzarOrbeOlvido(this);
-        if (this.fase2 && Math.random() < 0.6)
-          setTimeout(() => { if (!this.muerta && jefeActivo) lanzarOrbeOlvido(this); }, 420);
+        if (this.fase2 && Math.random() < 0.6) {
+          const lanzarSegundo = () => {
+            if (pausado) { setTimeout(lanzarSegundo, 200); return; }
+            if (!this.muerta && jefeActivo) lanzarOrbeOlvido(this);
+          };
+          setTimeout(lanzarSegundo, 420);
+        }
       }
       if (ahora > this.proximoVuelo && ahora >= this.volandoHasta) {
         this.proximoVuelo = ahora + 15000;
         this.volandoHasta = ahora + 6500;
-        decir("3PO", "¡Se eleva fuera de tu espada! ¡Usa el arco, o atúrdelo con tu Eco para bajarlo! ✦", 3400);
+        decirUnaVez("jefeVuela", "3PO", "¡Se eleva fuera de tu espada! ¡Arco, o Eco para bajarlo! ✦", 3400);
       }
       const quiereVolar = ahora < this.volandoHasta && !aturdida;
       this.alturaExtra += ((quiereVolar ? 2.5 : 0) - this.alturaExtra) * Math.min(1, dt * 1.8);
@@ -1805,7 +2607,6 @@ class Sombra {
         pos.x = destino[0]; pos.z = destino[1];
         sfxTeletransporte();
         explosion(new THREE.Vector3(pos.x, 2.2, pos.z), 0xe0c3ff, 60, 3.6, 0.22);
-        decir("eco", "…no puedes golpear lo que ya no está…");
       }
     }
   }
@@ -1847,6 +2648,159 @@ const curaciones = [];
   escena.add(halo);
   curaciones.push({ mesh: c, halo: halo, usada: false });
 });
+
+// ================================================================
+// beta5: PORTAL FINAL — teaser del segundo juego. Al caer El Olvido
+// se abre en su sala: anillo azul clarito brilloso girando, espiral
+// luminosa, partículas que caen hacia el centro, luz propia y un
+// sonido místico continuo. Cruzarlo muestra la pantalla final.
+// ================================================================
+const texPortal = crearTextura(512, (g, t) => {
+  const cx = t / 2, cy = t / 2;
+  const grad = g.createRadialGradient(cx, cy, 10, cx, cy, cx);
+  grad.addColorStop(0, "rgba(255,255,255,0.98)");
+  grad.addColorStop(0.35, "rgba(190,235,255,0.85)");
+  grad.addColorStop(0.75, "rgba(110,185,255,0.55)");
+  grad.addColorStop(1, "rgba(70,130,255,0)");
+  g.fillStyle = grad; g.fillRect(0, 0, t, t);
+  // Brazos en espiral
+  for (let brazo = 0; brazo < 3; brazo++) {
+    g.beginPath();
+    for (let i = 0; i <= 90; i++) {
+      const frac = i / 90;
+      const ang = brazo * (Math.PI * 2 / 3) + frac * Math.PI * 3.4;
+      const r = 12 + frac * (cx - 26);
+      const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.strokeStyle = "rgba(255,255,255," + (0.55) + ")";
+    g.lineWidth = 13; g.lineCap = "round"; g.stroke();
+    g.strokeStyle = "rgba(140,210,255,0.5)"; g.lineWidth = 26; g.stroke();
+  }
+  // Estrellitas
+  for (let i = 0; i < 160; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const r = Math.sqrt(Math.random()) * (cx - 14);
+    g.fillStyle = "rgba(255,255,255," + (0.35 + Math.random() * 0.65) + ")";
+    g.beginPath();
+    g.arc(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, 0.8 + Math.random() * 2.2, 0, 7);
+    g.fill();
+  }
+});
+const portalGrupo = new THREE.Group();
+portalGrupo.position.set(0, 2.75, 66); // centro de la Sala del Olvido
+const portalAnillo = new THREE.Mesh(new THREE.TorusGeometry(2.25, 0.1, 14, 64),
+  new THREE.MeshBasicMaterial({ color: 0xbfe9ff }));
+portalGrupo.add(portalAnillo);
+const portalAnillo2 = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.045, 10, 64),
+  new THREE.MeshBasicMaterial({ color: 0x7fc4ff, transparent: true, opacity: 0.8 }));
+portalGrupo.add(portalAnillo2);
+const portalDisco = new THREE.Mesh(new THREE.CircleGeometry(2.22, 48),
+  new THREE.MeshBasicMaterial({ map: texPortal, transparent: true, opacity: 0.92,
+    side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+portalGrupo.add(portalDisco);
+const portalHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: texHalo,
+  color: 0x8fd4ff, transparent: true, opacity: 0.85,
+  depthWrite: false, blending: THREE.AdditiveBlending }));
+portalHalo.scale.set(8.5, 8.5, 1);
+portalGrupo.add(portalHalo);
+const portalLuz = new THREE.PointLight(0x8fd4ff, 0, 24, 1.4);
+portalGrupo.add(portalLuz);
+// Partículas en espiral cayendo hacia el centro
+const PORTAL_N = 240;
+const portalPos = new Float32Array(PORTAL_N * 3);
+const portalDatos = [];
+for (let i = 0; i < PORTAL_N; i++)
+  portalDatos.push({ ang: Math.random() * Math.PI * 2,
+    r: 0.4 + Math.random() * 2.6, vel: 0.7 + Math.random() * 1.3 });
+const portalGeo = new THREE.BufferGeometry();
+portalGeo.setAttribute("position", new THREE.BufferAttribute(portalPos, 3));
+const portalParticulas = new THREE.Points(portalGeo, new THREE.PointsMaterial({
+  map: texHalo, color: 0xcfeeff, size: 0.17, transparent: true, opacity: 0.95,
+  depthWrite: false, blending: THREE.AdditiveBlending }));
+portalGrupo.add(portalParticulas);
+portalGrupo.visible = false;
+portalGrupo.scale.setScalar(0.01);
+escena.add(portalGrupo);
+let portalActivo = false, portalCruzado = false;
+let portalAbiertoEn = 0, portalSonidoEn = 0;
+
+function abrirPortal() {
+  if (portalActivo || portalCruzado) return;
+  portalActivo = true;
+  portalAbiertoEn = ahoraJuego();
+  portalSonidoEn = 0;
+  portalGrupo.visible = true;
+  portalGrupo.scale.setScalar(0.01);
+  sfxPortalApertura();
+  explosion(new THREE.Vector3(0, 2.75, 66), 0x8fd4ff, 160, 4.6, 0.26);
+  explosion(new THREE.Vector3(0, 2.75, 66), 0xffffff, 80, 3.2, 0.2);
+  ponerObjetivo("✦ Cruza el portal", "ALGO TE ESPERA AL OTRO LADO");
+  mostrarFrase("Un portal se ha abierto…", ahoraJuego());
+  decirBloque("portal", [
+    ["3PO", "¿Eso es… un portal? Brillante, azul… y huele a comienzo. ✦"],
+    ["Muse", "Esto no es un final, Santiago. Es una puerta."],
+    ["eco", "…al otro lado… el eco sigue…"]
+  ]);
+}
+function cerrarPortal() {
+  // Al restaurar el punto de guardado el portal no debe existir:
+  // el jefe vuelve a estar vivo y la victoria aún no ocurrió.
+  portalActivo = false;
+  portalCruzado = false;
+  portalGrupo.visible = false;
+  portalGrupo.scale.setScalar(0.01);
+  portalLuz.intensity = 0;
+  document.getElementById("destelloPortal").style.opacity = 0;
+}
+function cruzarPortal() {
+  if (portalCruzado || terminado) return;
+  portalCruzado = true;
+  sfxPortalApertura();
+  explosion(camara.position.clone(), 0xbfe9ff, 170, 4.8, 0.28);
+  document.getElementById("destelloPortal").style.opacity = 1;
+  decirUnaVez("cruzarPortal", "3PO", "¡Nos vemos al otro lado! ✦");
+  const ganarTrasDestello = () => {
+    if (pausado) { setTimeout(ganarTrasDestello, 200); return; }
+    ganar(); // la victoria se registra al cruzar, no al matar al jefe
+  };
+  setTimeout(ganarTrasDestello, 750);
+}
+function actualizarPortal(dt, ahora) {
+  if (!portalActivo) return;
+  const t = ahora / 1000;
+  // Apertura con escala suave y luego latido
+  const esc = Math.min(1, (ahora - portalAbiertoEn) / 1600);
+  const suave = esc * esc * (3 - 2 * esc);
+  portalGrupo.scale.setScalar(Math.max(0.01, suave) * (1 + Math.sin(t * 2.2) * 0.025));
+  portalLuz.intensity = 2.3 * suave + Math.sin(t * 3.1) * 0.35;
+  portalAnillo.rotation.z += dt * 0.9;
+  portalAnillo2.rotation.z -= dt * 0.55;
+  portalDisco.rotation.z -= dt * 0.7; // la espiral gira hacia adentro
+  portalHalo.material.opacity = 0.7 + Math.sin(t * 2.6) * 0.18;
+  // Partículas en espiral hacia el centro; al llegar, renacen fuera
+  for (let i = 0; i < PORTAL_N; i++) {
+    const d = portalDatos[i];
+    d.ang += dt * d.vel * (1.6 - d.r * 0.32);
+    d.r -= dt * 0.55;
+    if (d.r < 0.12) { d.r = 2.4 + Math.random() * 0.7; d.ang = Math.random() * Math.PI * 2; }
+    portalPos[i*3] = Math.cos(d.ang) * d.r;
+    portalPos[i*3+1] = Math.sin(d.ang) * d.r;
+    portalPos[i*3+2] = Math.sin(t * 2 + i) * 0.14;
+  }
+  portalGeo.attributes.position.needsUpdate = true;
+  if (!jugando || terminado) return;
+  const dist = Math.hypot(camara.position.x - 0, camara.position.z - 66);
+  // Sonido místico continuo: campanitas según cercanía
+  if (actx && !silenciado && ahora >= portalSonidoEn) {
+    portalSonidoEn = ahora + 1150 + Math.random() * 700;
+    const cercania = Math.max(0, 1 - dist / 30);
+    const nota = NOTAS_PORTAL[(Math.random() * NOTAS_PORTAL.length) | 0];
+    notaPiano(nota, 0.025 + cercania * 0.1, 3.2);
+    if (Math.random() < 0.5) tono(nota * 2, 1.8, "sine", 0.012 + cercania * 0.035);
+  }
+  if (dist < 1.7 && suave >= 1) cruzarPortal();
+}
 
 // Explosiones de partículas (muerte de sombra, recoger, impactos)
 const explosiones = [];
@@ -2019,11 +2973,15 @@ function revisarPrisiones() {
     pociones++;
     actualizarHUD();
     colaDialogos.length = 0; dialogoActual = null;
-    colaDialogos.push({ quien: "npc",
+    decirBloque("npcLibre-" + pr.npc.nombre, [{ quien: "npc",
       quienNombre: "✦ " + pr.npc.nombre.toUpperCase() + " · " + pr.npc.titulo,
-      texto: pr.libreTexto, duracion: Math.max(4600, pr.libreTexto.length * 68) });
-    decir("3PO", "¡" + pr.npc.nombre + " está libre! Habla con " +
-      (pr.npc.nombre === "Aurelia" ? "ella" : "él") + " con [F]. ✦");
+      texto: pr.libreTexto }]);
+    // Bloque del primer NPC liberado; los demás se presentan solos.
+    decirBloque("primerNpc", [
+      ["3PO", "¡" + pr.npc.nombre + " está libre! Habla con " +
+        (pr.npc.nombre === "Aurelia" ? "ella" : "él") + " con [F]. ✦"],
+      ["Muse", "Una voz amable más en este lugar. Mi aguja sonríe."]
+    ]);
     ponerObjetivo("Habla con " + pr.npc.nombre + " (libre)", "SALA: " + pr.sala.toUpperCase());
   });
 }
@@ -2031,23 +2989,20 @@ function revisarPrisiones() {
 function hablarConNPC(npc) {
   if (npc.sellado) {
     const vivos = enemigosDeSala(npc.sala).filter(function(c) { return !c.muerta; }).length;
-    decir("3PO", "¡" + npc.nombre + " está sellado en luz! Derrota a los " + vivos +
+    decirUnaVez("npcSellado", "3PO", "¡" + npc.nombre + " está sellado en luz! Derrota a los " + vivos +
       " custodio(s) de esta sala para liberarlo. ✦", 3600);
     sfxPiedra();
     return;
   }
   conversando = npc;
   if (npc.indice >= npc.lineas.length) npc.indice = 0;
-  const texto = npc.lineas[npc.indice];
+  const texto = ES_TACTIL ? textoParaTactil(npc.lineas[npc.indice]) : npc.lineas[npc.indice];
   npc.indice++;
   npc.hablado = true;
   colaDialogos.length = 0; dialogoActual = null;
   colaDialogos.push({ quien: "npc", quienNombre: "✦ " + npc.nombre.toUpperCase() + " · " + npc.titulo,
     texto: texto, duracion: Math.max(4200, texto.length * 68) });
-  if (npc.indice >= npc.lineas.length) {
-    conversando = null;
-    decir("3PO", "Qué bonito es que aún queden voces amables aquí dentro. ✦", 3000);
-  }
+  if (npc.indice >= npc.lineas.length) conversando = null; // sin coletilla repetida
 }
 
 // ---------------- Cofres, cristales y objetos ----------------
@@ -2089,16 +3044,20 @@ function abrirCofre(cofre) {
   cofre.halo.material.opacity = 0;
   sfxCofre();
   explosion(new THREE.Vector3(cofre.grupo.position.x, 1.3, cofre.grupo.position.z), 0xffd968, 55, 3, 0.22);
-  if (cofre.contenido === "pocion") { pociones++; decir("Muse", "¡Poción! Pulsa R cuando la vida apriete. Yo te aviso… o no."); }
-  else if (cofre.contenido === "llave") { llaves++; decir("3PO", "¡La Llave del Umbral! La puerta del norte ya no podrá negarse. ✦"); }
+  if (cofre.contenido === "pocion") { pociones++;
+    decirUnaVez("cofrePocion", "Muse", "¡Poción! Pulsa R cuando la vida apriete."); }
+  else if (cofre.contenido === "llave") { llaves++;
+    decirBloque("llave", [
+      ["3PO", "¡La Llave del Umbral! La puerta del norte ya no podrá negarse. ✦"],
+      ["Muse", "Norte, norte. Mi aguja ya está practicando."]]); }
   else if (cofre.contenido === "corazon") {
     VIDA_MAX += 2; vida = Math.min(VIDA_MAX, vida + 4);
-    decir("3PO", "Un Corazón de Recuerdo… ahora cabes un poco más en ti. ✦");
+    decirUnaVez("corazon", "3PO", "Un Corazón de Recuerdo… ahora cabes un poco más en ti. ✦");
   } else if (cofre.contenido === "fragmento") {
     tieneFragmentoEco = true;
-    decir("Muse", "Fragmento de Eco: tu pulso [E] recarga antes y llega más lejos. ¡Brújula aprobada!");
+    decirUnaVez("fragmento", "Muse", "Fragmento de Eco: tu pulso [E] recarga antes y llega más lejos.");
   }
-  mostrarFrase("Has encontrado " + cofre.descripcion, performance.now());
+  mostrarFrase("Has encontrado " + cofre.descripcion, ahoraJuego());
   actualizarHUD();
   revisarObjetivo();
 }
@@ -2130,7 +3089,7 @@ function encenderCristal(c) {
   sfxRecoger();
   explosion(c.mesh.position.clone(), c.color, 45, 2.8, 0.2);
   pociones++;
-  decir("3PO", "Un cristal de memoria encendido… y mira, una poción escondida en su luz. ✦");
+  decirUnaVez("cristal", "3PO", "Un cristal de memoria encendido… y una poción en su luz. ✦");
   actualizarHUD();
 }
 
@@ -2150,7 +3109,25 @@ function lanzarOrbeOlvido(j) {
   halo.scale.set(2.2, 2.2, 1); halo.position.copy(origen);
   escena.add(halo);
   proyectiles.push({ mesh: mesh, halo: halo, dir: dir, velocidad: 11.5, vida: 0,
-    arquero: j, dano: 2, color: 0xa55eea });
+    arquero: j, dano: 3, color: 0xa55eea });
+}
+function lanzarProyectilInvocada(sombra) {
+  // beta5: proyectil brillante de las invocadas: menor y más lento
+  // que el orbe del jefe, azul clarito, daño 2, bloqueable con escudo.
+  tono(1180, 0.4, "sawtooth", 0.045, 520);
+  const origen = new THREE.Vector3(sombra.posicion().x, 1.95, sombra.posicion().z);
+  const destino = new THREE.Vector3(camara.position.x, 1.9, camara.position.z);
+  const dir = destino.sub(origen).normalize();
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10),
+    new THREE.MeshBasicMaterial({ color: 0xbfe9ff }));
+  mesh.position.copy(origen);
+  escena.add(mesh);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: texHalo, color: 0x8fd4ff,
+    transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.scale.set(1.5, 1.5, 1); halo.position.copy(origen);
+  escena.add(halo);
+  proyectiles.push({ mesh: mesh, halo: halo, dir: dir, velocidad: 9.5, vida: 0,
+    arquero: sombra, dano: 2, color: 0x8fd4ff });
 }
 function lanzarProyectil(arquero) {
   sfxProyectil();
@@ -2200,7 +3177,7 @@ function danarJugador(cantidad, origen, atacante) {
     const hacia = new THREE.Vector3(origen.x - camara.position.x, 0, origen.z - camara.position.z).normalize();
     const frontal = hacia.dot(new THREE.Vector3(frente.x, 0, frente.z).normalize()) > 0.25;
     if (frontal) {
-      const ahora = performance.now();
+      const ahora = ahoraJuego();
       const esParry = ahora - bloqueoDesde < 280;
       aguante -= esParry ? 6 : 22;
       if (aguante <= 0) { aguante = 0; bloqueando = false; escudoRotoHasta = ahora + 2200; }
@@ -2210,7 +3187,7 @@ function danarJugador(cantidad, origen, atacante) {
         sfxParry();
         if (atacante && !atacante.muerta)
           atacante.aturdidaHasta = ahora + (atacante.esJefe ? 900 : 2400);
-        decir("Muse", "¡PARRY! Eso ha sido precioso. Mi aguja está aplaudiendo.", 2400);
+        decirUnaVez("parry", "Muse", "¡PARRY! Eso ha sido precioso. Mi aguja está aplaudiendo.", 2400);
       } else {
         sfxEscudo();
       }
@@ -2224,16 +3201,32 @@ function danarJugador(cantidad, origen, atacante) {
   d.style.opacity = 1;
   setTimeout(() => d.style.opacity = 0, 160);
   actualizarHUD();
-  if (vida <= 3 && vida > 0) decir("Muse", "Tengo malas noticias sobre nuestra esperanza de vida… ¡pocíón [R] o a correr!", 3000);
+  if (vida <= 3 && vida > 0)
+    decirUnaVez("vidaBaja", "Muse", "Tengo malas noticias sobre nuestra esperanza de vida… ¡pocíón [R] o a correr!", 3000);
   if (vida <= 0) morir();
 }
 function pantallaFinal(titulo, texto) {
   terminado = true;
-  modoMusica = "silencio";
+  cambiarModoMusica("silencio");
   document.getElementById("tituloFinal").textContent = titulo;
   document.getElementById("textoFinal").innerHTML = texto;
+  // beta4: si hay punto de guardado y fue derrota, ofrecer continuar desde ahí
+  const nota = document.getElementById("notaGuardado");
+  const botonCont = document.getElementById("botonContinuarGuardado");
+  if (puntoGuardado && vida <= 0) {
+    nota.innerHTML = "💾 Tu eco quedó guardado tras vencer al " + puntoGuardado.nombreMiniboss +
+      ".<br>Reaparecerás ahí, con la vida llena y todo lo que ya habías logrado." +
+      (ES_TACTIL ? " Toca el botón para continuar." : " (Botón o tecla Enter)");
+    nota.classList.remove("oculto");
+    botonCont.classList.remove("oculto");
+  } else {
+    nota.classList.add("oculto");
+    botonCont.classList.add("oculto");
+  }
   document.getElementById("pantallaFinal").classList.remove("oculto");
-  if (document.exitPointerLock) document.exitPointerLock();
+  document.body.classList.remove("en-juego");
+  limpiarEntradasTactiles();
+  if (!ES_TACTIL && document.exitPointerLock) document.exitPointerLock();
 }
 function morir() {
   sfxDerrota();
@@ -2257,9 +3250,13 @@ function ganar() {
     "Programación y sistemas: Muse.<br>" +
     "Dirección creativa y narrativa: 3PO.</i><br><br>" +
     "<i>Muse: —¿Y ahora qué hacemos?<br>3PO: —Lo que él quiera.<br>" +
-    "Muse: —¿Y si no quiere hacer nada?<br>3PO: —Entonces nos quedamos aquí un rato.</i>");
+    "Muse: —¿Y si no quiere hacer nada?<br>3PO: —Entonces nos quedamos aquí un rato.</i><br><br>" +
+    "<b>✦ Continuará… ECHOES II ✦</b>");
 }
 document.getElementById("botonReiniciar").addEventListener("click", () => location.reload());
+document.getElementById("botonContinuarGuardado").addEventListener("click", () => {
+  if (puntoGuardado) restaurarPuntoGuardado();
+});
 
 // ---------------- Objetivo actual y brújula de Muse ----------------
 function objetivoActual() {
@@ -2279,7 +3276,7 @@ function objetivoActual() {
   if (!minibossVencido) return { x: guardian.posicion().x, z: guardian.posicion().z, texto: "Guardián" };
   if (!puertaAbierta) return { x: 0, z: 40, texto: "Puerta" };
   if (!jefe.muerta) return { x: jefe.posicion().x, z: jefe.posicion().z, texto: "Olvido" };
-  return { x: 0, z: 62, texto: "Fin" };
+  return { x: 0, z: 66, texto: "Portal" }; // beta5: el portal es el destino final
 }
 let museEquivocadaHasta = 0, proximoErrorMuse = 26000, museAvisoDado = false;
 const FRASES_ERROR = [
@@ -2301,14 +3298,15 @@ function actualizarBrujula(ahora) {
     museEquivocadaHasta = ahora + 4200;
     proximoErrorMuse = ahora + 30000 + Math.random() * 22000;
     museAvisoDado = false;
-    decir("Muse", FRASES_ERROR[(Math.random() * FRASES_ERROR.length) | 0]);
+    decirUnaVez("brujulaError", "Muse", FRASES_ERROR[(Math.random() * FRASES_ERROR.length) | 0]);
   }
   if (ahora < museEquivocadaHasta) {
     mostrar += 2.15; // se equivoca con mucha confianza
   } else if (museEquivocadaHasta && !museAvisoDado && ahora >= museEquivocadaHasta) {
     museAvisoDado = true;
-    decir("Muse", "…Era el otro lado. Lo sabía. Solo estaba comprobando que estuvieras atento.");
-    decir("3PO", "Claro, Muse. Claro. ✦");
+    decirBloque("brujulaCorreccion", [
+      ["Muse", "…Era el otro lado. Lo sabía. Solo comprobaba que estuvieras atento."],
+      ["3PO", "Claro, Muse. Claro. ✦"]]);
   }
   elAguja.style.transform = "rotate(" + mostrar + "rad)";
 }
@@ -2372,7 +3370,7 @@ function dibujarMinimapa(ahora) {
 let ecoListoEn = 0;
 const anillosEco = [];
 function lanzarEco(ahora) {
-  if (!jugando || terminado || ahora < ecoListoEn) return;
+  if (!jugando || terminado || pausado || ahora < ecoListoEn) return;
   ecoListoEn = ahora + (tieneFragmentoEco ? 4000 : 6000);
   ecoReveladoHasta = ahora + 3800;
   sfxEco();
@@ -2425,7 +3423,7 @@ function lanzarOnda(j) {
   sfxOnda();
   if (!avisoOndaDado) {
     avisoOndaDado = true;
-    decir("3PO", "¡Onda de olvido! ¡Aléjate del anillo, rápido! ✦", 2600);
+    decirUnaVez("ondaAviso", "3PO", "¡Onda de olvido! ¡Salta con Espacio cuando el anillo te alcance! ✦", 3000);
   }
   const anillo = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 64),
     new THREE.MeshBasicMaterial({ color: 0xa55eea, transparent: true, opacity: 0.95,
@@ -2442,12 +3440,16 @@ function actualizarOndas(dt, ahora) {
     o.mesh.scale.set(o.radio, o.radio, 1);
     o.mesh.material.opacity = Math.max(0, 0.95 - o.radio / 11);
     const distJugador = Math.hypot(camara.position.x - o.x, camara.position.z - o.z);
+    if (!o.golpeo && Math.abs(distJugador - o.radio) < 0.85 && alturaSalto > 0.45) {
+      o.golpeo = true; // saltaste el anillo en el momento justo: no daña
+    }
     if (!o.golpeo && Math.abs(distJugador - o.radio) < 0.85 && ahora - ultimoDano > 1050) {
       o.golpeo = true;
       ultimoDano = ahora;
       const antes = vida;
       danarJugador(2, new THREE.Vector3(o.x, 2, o.z), jefe);
-      if (vida < antes) decir("Muse", "¡Ese anillo no era decoración! Aléjate o bloquea mirándolo.");
+      if (vida < antes)
+        decirUnaVez("ondaGolpea", "Muse", "¡Ese anillo no era decoración! Salta, aléjate o bloquea mirándolo.");
     }
     if (o.radio > 11) { escena.remove(o.mesh); ondas.splice(i, 1); }
   }
@@ -2456,8 +3458,8 @@ function actualizarOndas(dt, ahora) {
 // ---------------- Combate ----------------
 let ultimoAtaque = 0, animEspada = 0;
 function atacar() {
-  if (!jugando || terminado || !tieneEspada) return;
-  const ahora = performance.now();
+  if (!jugando || terminado || pausado || !tieneEspada) return;
+  const ahora = ahoraJuego();
   if (ahora - ultimoAtaque < 360) return;
   ultimoAtaque = ahora;
   animEspada = 1;
@@ -2485,19 +3487,19 @@ function atacar() {
     if (dirEnemigo.dot(haciaJugador) > 0.35) {
       sfxPiedra();
       explosion(new THREE.Vector3(blanco.posicion().x, 1.9, blanco.posicion().z), 0xd8d0ea, 14, 2, 0.15);
-      decir("3PO", "¡De frente no! Rodéalo, o atúrdelo con tu Eco [E] o un parry. ✦", 2800);
+      decirUnaVez("frentePiedra", "3PO", "¡De frente no! Rodéalo, o atúrdelo con tu Eco [E] o un parry. ✦", 2800);
       return;
     }
   }
   if (blanco.esJefe && blanco.alturaExtra > 1.2) {
-    decir("3PO", "¡Está demasiado alto para tu espada! Arco [rueda] o Eco [E] para bajarlo. ✦", 3000);
+    decirUnaVez("jefeVuela", "3PO", "¡Está demasiado alto para tu espada! Arco [rueda] o Eco [E] para bajarlo. ✦", 3000);
     return;
   }
   blanco.vida -= danoEspada;
-  blanco.flash = 0.2;
+  blanco.recibirFlashRojo(ahora);
   sfxGolpe();
   explosion(new THREE.Vector3(blanco.posicion().x, 1.9, blanco.posicion().z),
-    espadaAmanecer ? 0xffd968 : (blanco.esJefe ? 0xc9a8ff : 0x8fb8ff), 18, 2.2, 0.16);
+    espadaAmanecer ? 0xa55eea : (blanco.esJefe ? 0xc9a8ff : 0x8fb8ff), 18, 2.2, 0.16);
   const dir = new THREE.Vector3(
     blanco.posicion().x - camara.position.x, 0, blanco.posicion().z - camara.position.z).normalize();
   if (!blanco.esJefe && blanco.tipo !== "centinela" && !blanco.esMiniboss) mover(blanco.grupo, dir.x * 1.0, dir.z * 1.0, 0.62);
@@ -2514,14 +3516,17 @@ function actualizarBarraJefe(quien) {
 function revisarFaseJefe() {
   if (!jefe.fase2 && jefe.vida <= jefe.vidaMax / 2) {
     jefe.fase2 = true;
-    jefe.velocidad = 3.3; jefe.proximoOrbe = performance.now() + 900;
-    decir("eco", "…¿Por qué insistes en recordar? Olvidar duele menos…");
-    decir("3PO", "¡Está invocando más sombras! ¡No dejes que te rodeen! ✦");
+    jefe.velocidad = 3.3; jefe.proximoOrbe = ahoraJuego() + 900;
+    decirBloque("jefeFase2", [
+      ["eco", "…¿Por qué insistes en recordar? Olvidar duele menos…"],
+      ["3PO", "¡Invoca más sombras! ¡No dejes que te rodeen! ✦"]]);
     if (!jefe.invocadas) {
       jefe.invocadas = true;
       sfxInvocar();
-      const a = new Sombra(jefe.posicion().x - 5, jefe.posicion().z + 2, { vida: 2 });
-      const b = new Sombra(jefe.posicion().x + 5, jefe.posicion().z + 2, { vida: 2 });
+      const a = new Sombra(jefe.posicion().x - 5, jefe.posicion().z + 2, { vida: 2, invocada: true });
+      const b = new Sombra(jefe.posicion().x + 5, jefe.posicion().z + 2, { vida: 2, invocada: true });
+      a.proximoProyectilInvocada = ahoraJuego() + 2200;
+      b.proximoProyectilInvocada = ahoraJuego() + 3600; // escalonadas, sin salva doble
       explosion(new THREE.Vector3(a.posicion().x, 1.8, a.posicion().z), 0xa55eea, 40, 3, 0.2);
       explosion(new THREE.Vector3(b.posicion().x, 1.8, b.posicion().z), 0xa55eea, 40, 3, 0.2);
     }
@@ -2535,52 +3540,82 @@ function derrotarSombra(s, ahora) {
   explosion(new THREE.Vector3(s.posicion().x, 1.8, s.posicion().z),
     s.esJefe ? 0xe0c3ff : 0x9fd0ff, s.esJefe ? 170 : 60, s.esJefe ? 5 : 3.4, 0.24);
   if (s.esJefe) {
+    enZonaJefe = false;
+    jefeActivo = false;
+    cambiarModoMusica("explorar"); // muere el jefe, muere su canción: vuelve la calma
     elJefeHud.classList.add("oculto");
-    setTimeout(ganar, 900);
+    // Sus invocadas se deshacen con él: eran parte de su eco
+    sombras.forEach(function(en) {
+      if (en.esInvocada && !en.muerta) {
+        en.muerta = true;
+        escena.remove(en.grupo);
+        en.marcador.material.opacity = 0;
+        explosion(new THREE.Vector3(en.posicion().x, 1.8, en.posicion().z), 0x8fd4ff, 55, 3.2, 0.22);
+      }
+    });
+    limpiarProyectiles();
+    decirBloque("muerteJefe", [
+      ["3PO", "Se deshace… ¡Lo lograste! Tus recuerdos vuelven, uno a uno. ✦"],
+      ["Muse", "El Olvido, olvidado. Poético. Mi aguja llora de orgullo."]]);
+    // beta5: no sale la pantalla final: se abre el portal (teaser)
+    const portalTrasPausa = () => { if (pausado) { setTimeout(portalTrasPausa, 200); return; } abrirPortal(); };
+    setTimeout(portalTrasPausa, 1400);
     return;
   }
   if (s.tipo === "capitan") {
+    enZonaCapitan = false;
+    cambiarModoMusica("explorar");
     minibossEspejosVencido = true;
     minibossEspejosActivo = false;
     elJefeHud.classList.add("oculto");
     tieneArco = true;
     seleccionarRanura(1);
     actualizarHUD();
-    mostrarFrase("Has obtenido el Arco de los Espejos 🏹", performance.now());
-    decir("eco", "…mi arco… que apunte a lo que yo no pude…");
-    decir("3PO", "¡El Arco de los Espejos! Flechas infinitas: mantén click para tensar y suelta para disparar. ✦");
-    decir("Muse", "Rueda del mouse o teclas 1-6 para cambiar de arma. Yo apunto, tú disparas. Trato.");
+    mostrarFrase("Has obtenido el Arco de los Espejos 🏹", ahoraJuego());
+    decirBloque("arco", [
+      ["eco", "…mi arco… que apunte a lo que yo no pude…"],
+      ["3PO", "¡El Arco de los Espejos! Flechas infinitas: mantén click y suelta para disparar. ✦"],
+      ["Muse", "Rueda del mouse o 1-6 para cambiar de arma. Yo apunto, tú disparas."]]);
     revisarPrisiones();
     revisarObjetivo();
+    guardarPuntoGuardado("Capitán de los Espejos"); // beta4
+    revisarCorazonesExtra();                        // beta4
     return;
   }
   if (s.esMiniboss) {
+    enZonaGuardian = false;
+    cambiarModoMusica("explorar");
     minibossVencido = true;
     minibossActivo = false;
     elJefeHud.classList.add("oculto");
     pociones += 2;
     espadaAmanecer = true;
     danoEspada = 2;
-    espadaMano.material.color.setHex(0xffe2a8);
-    estelaCorte.material.color.setHex(0xffd968);
+    // Hoja negra de obsidiana con runas doradas: inconfundible
+    espadaMano.material.map = texEspadaAmanecer;
+    espadaMano.material.color.setHex(0xffffff);
+    espadaMano.material.needsUpdate = true;
+    estelaCorte.material.color.setHex(0x8a3ffc); // estela oscura con borde luminoso morado
     sfxEspadaAmanecer();
     seleccionarRanura(0);
     actualizarHUD();
-    mostrarFrase("Has obtenido la Espada del Amanecer 🌅", performance.now());
-    decir("eco", "…la orden… por fin… descansa… toma mi hoja, caminante…");
-    decir("3PO", "¡La Espada del Amanecer! El doble de daño y estela dorada. Y dejó dos pociones. ✦");
-    decir("Muse", "Con esa hoja y el arco, El Olvido tiene un problema. Un problema con nombre y apellido.");
+    mostrarFrase("Has obtenido la Espada del Amanecer 🌑", ahoraJuego());
+    decirBloque("espadaAmanecer", [
+      ["eco", "…la orden… por fin… descansa… toma mi hoja, caminante…"],
+      ["3PO", "¡La Espada del Amanecer! Obsidiana negra, el doble de daño. Y dos pociones. ✦"],
+      ["Muse", "Con esa hoja, El Olvido tiene un problema. Con nombre y apellido."]]);
     revisarPrisiones();
     revisarObjetivo();
+    guardarPuntoGuardado("Guardián del Umbral"); // beta4
+    revisarCorazonesExtra();                     // beta4
     return;
   }
   revisarPrisiones();
   if (s.esPrincipal) {
     sombrasPrincipalesVencidas++;
-    if (sombrasPrincipalesVencidas === 3)
-      decir("Muse", "Tres sombras menos. Mi aguja y yo estamos orgullosas. Sobre todo mi aguja.");
     revisarObjetivo();
   }
+  revisarCorazonesExtra(); // beta4: ¿era el último enemigo antes del jefe?
 }
 function requisitosPuerta() {
   return recuerdosRecogidos >= 4 && minibossVencido && llaves > 0;
@@ -2609,7 +3644,9 @@ function intentarAbrirPuerta() {
     if (recuerdosRecogidos < 4) faltan.push((4 - recuerdosRecogidos) + " recuerdo(s) ◆");
     if (llaves === 0) faltan.push("la Llave del Umbral (Cripta)");
     if (!minibossVencido) faltan.push("vencer al Guardián");
-    decir("3PO", "La puerta escucha… pero aún falta: " + faltan.join(", ") + ". ✦");
+    // Una vez por cada combinación distinta de requisitos que falten.
+    decirUnaVez("puertaFalta-" + faltan.join("|"), "3PO",
+      "La puerta escucha… pero aún falta: " + faltan.join(", ") + ". ✦");
     sfxPiedra();
     return;
   }
@@ -2621,15 +3658,266 @@ function intentarAbrirPuerta() {
   const i = paredes.indexOf(colisionPuerta);
   if (i >= 0) paredes.splice(i, 1);
   ponerObjetivo("☾ La puerta del Olvido se ha abierto", "ACTO III · VE AL NORTE");
-  decir("3PO", "¡Se abrió! Detrás está El Olvido… respira. Estamos contigo. ✦");
-  decir("Muse", "Norte. Directo. Esta vez sin trucos, lo prometo. Casi.");
+  decirBloque("puertaAbierta", [
+    ["3PO", "¡Se abrió! Detrás está El Olvido… respira. Estamos contigo. ✦"],
+    ["Muse", "Norte. Directo. Esta vez sin trucos, lo prometo. Casi."]]);
   actualizarHUD();
 }
 let puertaAbriéndose = false;
+// ================================================================
+// beta4: PUNTO DE GUARDADO tras vencer a un miniboss y
+// +3 CORAZONES al limpiar todo el mapa menos El Olvido.
+// La instantánea guarda el estado completo; al morir se restaura
+// en la misma página, sin recargar y sin duplicar recompensas.
+// ================================================================
+function guardarPuntoGuardado(nombreMiniboss) {
+  // Se guarda al caer CADA miniboss: el segundo actualiza el punto,
+  // así no se repite el tramo entre minibosses.
+  puntoGuardado = {
+    nombreMiniboss: nombreMiniboss,
+    // Jugador
+    x: camara.position.x, z: camara.position.z, yaw: yaw, pitch: pitch,
+    vidaMax: VIDA_MAX,
+    // Inventario y armas
+    pociones: pociones, llaves: llaves, tieneFragmentoEco: tieneFragmentoEco,
+    tieneEspada: tieneEspada, tieneArco: tieneArco,
+    espadaAmanecer: espadaAmanecer, danoEspada: danoEspada,
+    ranuraActiva: ranuraActiva,
+    // Progreso
+    recuerdosRecogidos: recuerdosRecogidos,
+    sombrasPrincipalesVencidas: sombrasPrincipalesVencidas,
+    minibossVencido: minibossVencido,
+    minibossEspejosVencido: minibossEspejosVencido,
+    puertaAbierta: puertaAbierta,
+    corazonesExtra: corazonesExtra,
+    espejoMirado: espejoMirado,
+    dialogoJefeDicho: dialogoJefeDicho,
+    dialogoSombraDicho: dialogoSombraDicho,
+    // Mundo: qué está muerto / recogido / abierto / liberado
+    enemigosMuertos: sombras.map(function(en) { return en.muerta; }),
+    recuerdos: recuerdos.map(function(r) { return r.recogido; }),
+    cofres: cofres.map(function(c) { return c.abierto; }),
+    cristales: cristales.map(function(c) { return c.encendido; }),
+    curaciones: curaciones.map(function(c) { return c.usada; }),
+    npcSellados: npcs.map(function(n) { return !!n.sellado; }),
+    npcIndices: npcs.map(function(n) { return n.indice; }),
+    bloquesDialogo: Object.assign({}, bloquesDialogoDichos)
+  };
+  sfxGuardado();
+  mostrarFrase("💾 Partida guardada", ahoraJuego());
+  // Solo el primer guardado se explica; el segundo basta con el aviso 💾.
+  if (decirBloque("guardado", [
+      ["3PO", "💾 ¡Partida guardada! Si caes, tu eco volverá a este momento. ✦"],
+      ["Muse", "Sellado por mi aguja. Morir ya no borra el camino."]]) && puntoGuardado)
+    puntoGuardado.bloquesDialogo.guardado = true;
+}
+
+function revisarCorazonesExtra() {
+  if (corazonesExtra || jefe.muerta) return;
+  // ¿Queda algún enemigo vivo además de El Olvido?
+  const quedaAlguien = sombras.some(function(en) { return !en.esJefe && !en.muerta; });
+  if (quedaAlguien) return;
+  corazonesExtra = true;
+  VIDA_MAX += 6; // 3 corazones (cada corazón = 2 de vida)
+  vida = VIDA_MAX; // y vida llena para encarar al jefe
+  sfxCorazones();
+  explosion(new THREE.Vector3(camara.position.x, 2.2, camara.position.z), 0xff5a72, 110, 3.8, 0.24);
+  explosion(new THREE.Vector3(camara.position.x, 2.6, camara.position.z), 0xffd968, 70, 3, 0.2);
+  mostrarFrase("♥♥♥ +3 corazones: solo queda El Olvido", ahoraJuego());
+  decirBloque("corazonesExtra", [
+    ["3PO", "¡Lo limpiaste todo! Tu corazón creció: tres corazones más. ✦"],
+    ["Muse", "Solo queda El Olvido, y llegas entero."]]);
+  actualizarHUD();
+  // Si ya había guardado, el bonus queda dentro del punto de guardado:
+  // al reaparecer no se pierde ni se duplica.
+  if (puntoGuardado) {
+    puntoGuardado.corazonesExtra = true;
+    puntoGuardado.vidaMax = VIDA_MAX;
+    puntoGuardado.bloquesDialogo.corazonesExtra = true;
+  }
+}
+
+function limpiarProyectiles() {
+  proyectiles.forEach(function(pr) { escena.remove(pr.mesh); escena.remove(pr.halo); });
+  proyectiles.length = 0;
+  flechas.forEach(function(f) { escena.remove(f.grupo); });
+  flechas.length = 0;
+  ondas.forEach(function(o) { escena.remove(o.mesh); });
+  ondas.length = 0;
+  anillosEco.forEach(function(a) { escena.remove(a.mesh); });
+  anillosEco.length = 0;
+  explosiones.forEach(function(e) { escena.remove(e.puntos); });
+  explosiones.length = 0;
+}
+
+function restaurarPuntoGuardado() {
+  const g = puntoGuardado;
+  if (!g) return;
+  const ahora = ahoraJuego();
+
+  // --- Jugador e inventario (vida llena al reaparecer) ---
+  VIDA_MAX = g.vidaMax;
+  vida = VIDA_MAX;
+  pociones = g.pociones; llaves = g.llaves;
+  tieneFragmentoEco = g.tieneFragmentoEco;
+  tieneEspada = g.tieneEspada; tieneArco = g.tieneArco;
+  espadaAmanecer = g.espadaAmanecer; danoEspada = g.danoEspada;
+  corazonesExtra = g.corazonesExtra;
+  recuerdosRecogidos = g.recuerdosRecogidos;
+  sombrasPrincipalesVencidas = g.sombrasPrincipalesVencidas;
+  minibossVencido = g.minibossVencido;
+  minibossEspejosVencido = g.minibossEspejosVencido;
+  espejoMirado = g.espejoMirado;
+  dialogoJefeDicho = g.dialogoJefeDicho;
+  dialogoSombraDicho = g.dialogoSombraDicho;
+  aguante = 100; bloqueando = false; escudoRotoHasta = 0;
+  ultimoDano = ahora; // un respiro de invulnerabilidad al reaparecer
+  ecoListoEn = 0; ecoReveladoHasta = 0;
+  cancelarTensionArco();
+  // Textura de la espada en mano según el estado guardado
+  espadaMano.material.map = espadaAmanecer ? texEspadaAmanecer : texEspada;
+  espadaMano.material.color.setHex(0xffffff);
+  espadaMano.material.needsUpdate = true;
+  estelaCorte.material.color.setHex(espadaAmanecer ? 0x8a3ffc : 0xbfe6ff);
+  estelaCorte.material.opacity = 0;
+  animEspada = 0;
+
+  // --- Posición y mirada ---
+  camara.position.set(g.x, 2, g.z);
+  yaw = g.yaw; pitch = g.pitch;
+  camara.rotation.y = yaw; camara.rotation.x = pitch;
+  alturaSalto = 0; velVertical = 0; enSuelo = true;
+  po.position.set(g.x + 1.2, 2.6, g.z + 2); // 3PO reaparece a tu lado
+
+  // --- Enemigos: vivos los de la instantánea (vida llena, en su rincón),
+  //     muertos los que ya estaban muertos. Las sombras invocadas por el
+  //     jefe después del guardado quedan muertas y fuera de escena. ---
+  sombras.forEach(function(en, i) {
+    const estabaMuerta = i < g.enemigosMuertos.length ? g.enemigosMuertos[i] : true;
+    en.muerta = estabaMuerta;
+    en.vida = en.vidaMax;
+    en.aturdidaHasta = 0; en.flash = 0; en.flashRojoHasta = 0;
+    en.quemaduraHasta = 0; en.proximaQuemadura = 0;
+    en.restaurarColor();
+    en.grupo.position.set(en.hogar.x, 0, en.hogar.z);
+    en.grupo.rotation.set(0, 0, 0);
+    const escala = en.esJefe ? 2.15 : (en.esMiniboss ? 1.55 :
+      en.tipo === "centinela" ? 1.3 : en.tipo === "murcielago" ? 0.62 : 1);
+    en.grupo.scale.setScalar(escala);
+    en.alturaExtra = 0; en.volandoHasta = 0;
+    en.proximoDisparo = 0; en.proximaOnda = 0; en.proximoOrbe = 0;
+    en.proximoProyectilInvocada = 0; en.avisoProyectilDado = false;
+    if (en.haloCarga) en.haloCarga.material.opacity = 0;
+    en.proximoVuelo = 0; en.proximoTeletransporte = 0;
+    if (en.esJefe) { en.fase2 = false; en.invocadas = false; en.velocidad = 2.35; }
+    en.marcador.material.opacity = 0;
+    if (estabaMuerta) escena.remove(en.grupo);
+    else if (!en.grupo.parent) escena.add(en.grupo);
+  });
+  jefeActivo = false; minibossActivo = false; minibossEspejosActivo = false;
+  cerrarPortal(); // beta5: sin portal tras restaurar; el jefe sigue vivo
+  enZonaJefe = false; enZonaGuardian = false; enZonaCapitan = false;
+  combateHasta = 0;
+  elJefeHud.classList.add("oculto");
+
+  // --- Recuerdos, cofres, cristales y curaciones ---
+  recuerdos.forEach(function(r, i) {
+    r.recogido = !!g.recuerdos[i];
+    r.marcador.material.opacity = 0;
+    if (r.recogido) escena.remove(r.grupo);
+    else if (!r.grupo.parent) escena.add(r.grupo);
+  });
+  cofres.forEach(function(c, i) {
+    c.abierto = !!g.cofres[i];
+    if (c.abierto) {
+      c.tapa.rotation.x = -1.85; c.tapa.position.set(0, 1.25, -0.55);
+      c.halo.material.opacity = 0;
+    } else {
+      c.tapa.rotation.x = 0; c.tapa.position.set(0, 0.92, -0.08);
+      c.halo.material.opacity = 0.45;
+    }
+  });
+  cristales.forEach(function(c, i) {
+    c.encendido = !!g.cristales[i];
+    c.mesh.material.emissiveIntensity = c.encendido ? 1.5 : 0.06;
+    c.halo.material.opacity = c.encendido ? 0.85 : 0.12;
+  });
+  curaciones.forEach(function(c, i) {
+    c.usada = !!g.curaciones[i];
+    if (c.usada) { escena.remove(c.mesh); escena.remove(c.halo); }
+    else {
+      if (!c.mesh.parent) escena.add(c.mesh);
+      if (!c.halo.parent) escena.add(c.halo);
+    }
+  });
+
+  // --- NPC: sellados o libres según la instantánea, sin duplicar la poción
+  //     de liberación (eso solo pasa en revisarPrisiones al liberarse). ---
+  PRISIONES.forEach(function(pr, i) {
+    const sellado = !!g.npcSellados[i];
+    pr.npc.sellado = sellado;
+    pr.npc.indice = g.npcIndices[i] || 0;
+    const enParedes = paredes.indexOf(pr.colision) >= 0;
+    if (sellado) {
+      if (!pr.grupo.parent) escena.add(pr.grupo);
+      if (!enParedes) paredes.push(pr.colision);
+    } else {
+      escena.remove(pr.grupo);
+      if (enParedes) paredes.splice(paredes.indexOf(pr.colision), 1);
+    }
+  });
+  conversando = null;
+  // Bloques ya oídos: se fusionan con la instantánea y nunca se borran,
+  // para que ningún diálogo automático se repita tras morir y continuar.
+  Object.keys(g.bloquesDialogo || {}).forEach(function(k) {
+    bloquesDialogoDichos[k] = true;
+  });
+
+  // --- Puerta del jefe ---
+  puertaAbierta = g.puertaAbierta;
+  puertaAbriéndose = false;
+  puertaJefe.position.y = puertaAbierta ? -2.8 : 2.7;
+  const puertaEnParedes = paredes.indexOf(colisionPuerta) >= 0;
+  if (puertaAbierta && puertaEnParedes)
+    paredes.splice(paredes.indexOf(colisionPuerta), 1);
+  if (!puertaAbierta && !puertaEnParedes) paredes.push(colisionPuerta);
+
+  // --- Limpieza y vuelta al juego ---
+  limpiarProyectiles();
+  colaDialogos.length = 0; dialogoActual = null;
+  elDialogo.classList.remove("visible");
+  elFrase.style.opacity = 0;
+  document.getElementById("dano").style.opacity = 0;
+  terminado = false;
+  jugando = true;
+  document.getElementById("pantallaFinal").classList.add("oculto");
+  document.getElementById("hud").classList.remove("oculto");
+  seleccionarRanura(g.ranuraActiva, false);
+  actualizarArmasEnMano();
+  actualizarHUD();
+  if (puertaAbierta) ponerObjetivo("☾ La puerta del Olvido está abierta", "ACTO III · VE AL NORTE");
+  else revisarObjetivo();
+  cambiarModoMusica("explorar");
+  document.body.classList.add("en-juego");
+  limpiarEntradasTactiles();
+  if (ES_TACTIL) {
+    iniciarAudio(); // el toque en «continuar» también desbloquea el audio
+    fijarPausa(false);
+  } else {
+    fijarPausa(true); // hasta recuperar el pointer lock, como al empezar
+    solicitarBloqueoPuntero();
+  }
+  explosion(new THREE.Vector3(g.x, 2, g.z), 0xffd968, 80, 3.4, 0.22);
+  sfxGuardado();
+  decirBloque("restaurar", [
+    ["3PO", "¡Volviste! Vida llena, camino intacto. ✦"],
+    ["Muse", "Punto de guardado, como prometí. A por él otra vez."]]);
+}
+
 // ---------------- Flechas del jugador (Arco de los Espejos) ----------------
 const flechas = [];
 function dispararFlecha(tension) {
-  if (!tieneArco || !jugando || terminado) return;
+  if (!tieneArco || !jugando || terminado || pausado) return;
   sfxFlecha();
   const dir = new THREE.Vector3();
   camara.getWorldDirection(dir);
@@ -2656,7 +3944,8 @@ function dispararFlecha(tension) {
   grupo.lookAt(origen.clone().add(dir));
   escena.add(grupo);
   flechas.push({ grupo: grupo, vel: dir.multiplyScalar(19 + tension * 17),
-    dano: tension > 0.75 ? 3 : 2, vida: 0 });
+    dano: tension > 0.75 ? 3 : 2, vida: 0, encendida: false, estelaTimer: 0,
+    llamaFlecha: null, haloFlecha: haloF });
 }
 function actualizarFlechas(dt, ahora) {
   for (let i = flechas.length - 1; i >= 0; i--) {
@@ -2664,6 +3953,38 @@ function actualizarFlechas(dt, ahora) {
     f.vida += dt;
     f.vel.y -= dt * 3.2; // caída leve
     f.grupo.position.addScaledVector(f.vel, dt);
+    // beta: si pasa por el fuego de una antorcha/brasero, se prende (+2 daño y quemadura)
+    if (!f.encendida) {
+      for (const fuego of fuegosAntorcha) {
+        if (f.grupo.position.distanceTo(fuego) < 1.25) {
+          f.encendida = true;
+          f.dano += 2;
+          sfxIgnicion();
+          const llamaF = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.55, 10),
+            new THREE.MeshBasicMaterial({ color: 0xff7a22, transparent: true, opacity: 0.95 }));
+          llamaF.rotation.x = Math.PI / 2;
+          llamaF.position.z = -0.35;
+          f.grupo.add(llamaF);
+          f.llamaFlecha = llamaF;
+          f.haloFlecha.material.color.setHex(0xff7a22);
+          f.haloFlecha.scale.set(1.6, 1.6, 1);
+          explosion(f.grupo.position.clone(), 0xff7a22, 30, 2.4, 0.2);
+          decirUnaVez("flechaFuego", "Muse", "¡Flecha de fuego! Dolor doble, más quemadura.", 2600);
+          break;
+        }
+      }
+    }
+    if (f.encendida) {
+      if (f.llamaFlecha) {
+        const parpadeo = 1 + Math.sin(ahora / 45) * 0.35;
+        f.llamaFlecha.scale.set(parpadeo, parpadeo, 1 + Math.sin(ahora / 60) * 0.4);
+      }
+      f.estelaTimer -= dt;
+      if (f.estelaTimer <= 0) {
+        f.estelaTimer = 0.03;
+        explosion(f.grupo.position.clone(), 0xff8a2a, 3, 0.7, 0.16);
+      }
+    }
     const destino = f.grupo.position.clone().add(f.vel);
     f.grupo.lookAt(destino);
     let quitar = f.vida > 3.5 || f.grupo.position.y < 0.05 ||
@@ -2685,17 +4006,22 @@ function actualizarFlechas(dt, ahora) {
             if (dirEnemigo.dot(haciaJugador) > 0.35) {
               sfxPiedra();
               explosion(f.grupo.position.clone(), 0xd8d0ea, 14, 2, 0.15);
-              decir("3PO", "¡Su escudo de piedra también para flechas! Rodéalo o atúrdelo. ✦", 2800);
+              decirUnaVez("frentePiedra", "3PO", "¡Su escudo de piedra también para flechas! Rodéalo o atúrdelo. ✦", 2800);
               break;
             }
           }
           s2.vida -= f.dano;
-          s2.flash = 0.2;
+          s2.recibirFlashRojo(ahora);
+          if (f.encendida) { // beta: quemadura 1/s durante 3 s
+            s2.quemaduraHasta = ahora + 3000;
+            s2.proximaQuemadura = ahora + 1000;
+            explosion(f.grupo.position.clone(), 0xff7a22, 40, 3.2, 0.22);
+          }
           sfxFlechaImpacto();
-          explosion(f.grupo.position.clone(), 0xffd968, 22, 2.6, 0.18);
+          explosion(f.grupo.position.clone(), f.encendida ? 0xff7a22 : 0xffd968, 22, 2.6, 0.18);
           if (s2.esJefe && s2.alturaExtra > 1.2) {
             s2.volandoHasta = 0;
-            decir("Muse", "¡Flecha certera! El Olvido baja a saludar. De nada.");
+            decirUnaVez("flechaCertera", "Muse", "¡Flecha certera! El Olvido baja a saludar. De nada.");
           }
           if (s2.esJefe || s2.esMiniboss) actualizarBarraJefe(s2);
           if (s2.vida <= 0) derrotarSombra(s2, ahora);
@@ -2714,16 +4040,222 @@ function actualizarFlechas(dt, ahora) {
 
 // ---------------- Controles ----------------
 const teclas = {};
+let alturaSalto = 0, velVertical = 0, enSuelo = true; // salto con Espacio
 let ratonDerecho = false;
 let yaw = Math.PI, pitch = 0; // mirando al norte (+Z), hacia la espada
 document.addEventListener("contextmenu", e => e.preventDefault());
+
+// ---------------- Controles táctiles (móvil) ----------------
+function adaptarInterfazTactil() {
+  if (!ES_TACTIL) return;
+  document.getElementById("etiquetaEco").textContent = "✦ ECO";
+  document.getElementById("etiquetaAguante").textContent = "🛡 AGUANTE";
+  document.getElementById("ayudaInventario").textContent =
+    "Toca un objeto para elegirlo · toca SEGUIR JUGANDO para cerrar";
+  document.getElementById("textoPausa").textContent =
+    "El eco te espera. Toca para continuar.";
+  document.getElementById("controlesInicio").innerHTML =
+    "<b>Joystick</b> moverse · empuja al máximo para correr &nbsp;·&nbsp; <b>Arrastra a la derecha</b> mirar<br>" +
+    "<b>ATACAR</b> atacar / disparar &nbsp;·&nbsp; <b>ESCUDO</b> mantener para bloquear y hacer parry &nbsp;·&nbsp; <b>SALTAR</b> saltar<br>" +
+    "<b>ECO</b> pulso de Eco &nbsp;·&nbsp; <b>USAR</b> hablar / abrir / usar &nbsp;·&nbsp; <b>POCIÓN</b> curarte<br>" +
+    "<b>Toca la hotbar</b> para cambiar de objeto · con el arco, mantén <b>ATACAR</b> para tensar y suelta para disparar<br>" +
+    "<b>⏸</b> pausa (ahí puedes ocultar los diálogos) &nbsp;·&nbsp; toca un diálogo para cerrarlo<br>" +
+    "gira el móvil a horizontal para jugar mejor";
+  document.getElementById("botonJugar").textContent = "✦ TOCA PARA JUGAR ✦";
+}
+adaptarInterfazTactil();
+
+function tactilActivo() {
+  return ES_TACTIL && jugando && !terminado && !inventarioAbierto && !pausado;
+}
+function capturarPuntero(elemento, e) {
+  try { elemento.setPointerCapture(e.pointerId); } catch (err) { /* algunos navegadores no lo permiten */ }
+}
+function alternarPausaTactil() {
+  if (!ES_TACTIL || !jugando || terminado || inventarioAbierto) return;
+  const pausa = document.getElementById("pausa");
+  if (pausado) {
+    pausa.classList.add("oculto");
+    iniciarAudio(); // reanudar también despierta el audio tras cambiar de app
+    fijarPausa(false);
+  } else {
+    fijarPausa(true);
+    pausa.classList.remove("oculto");
+  }
+}
+function pausarPorVisibilidad() {
+  if (!document.hidden || !jugando || terminado || inventarioAbierto || pausado) return;
+  fijarPausa(true);
+  document.getElementById("pausa").classList.remove("oculto");
+}
+document.addEventListener("visibilitychange", pausarPorVisibilidad);
+
+// Joystick virtual analógico (abajo a la izquierda)
+(function configurarJoystick() {
+  const base = document.getElementById("joystick");
+  const nucleo = document.getElementById("joystickNucleo");
+  if (!base || !nucleo) return;
+  function actualizar(e) {
+    const r = base.getBoundingClientRect();
+    const radio = Math.max(24, r.width / 2 - 10);
+    let dx = e.clientX - (r.left + r.width / 2);
+    let dy = e.clientY - (r.top + r.height / 2);
+    const dist = Math.hypot(dx, dy);
+    if (dist > radio) { dx = dx / dist * radio; dy = dy / dist * radio; }
+    const magnitudCruda = Math.min(1, Math.hypot(dx, dy) / radio);
+    const zonaMuerta = 0.14;
+    const magnitud = magnitudCruda <= zonaMuerta ? 0 :
+      (magnitudCruda - zonaMuerta) / (1 - zonaMuerta);
+    const angulo = Math.atan2(dy, dx);
+    tactil.joyX = Math.cos(angulo) * magnitud;
+    tactil.joyY = Math.sin(angulo) * magnitud;
+    tactil.joyMagnitud = magnitud;
+    tactil.correr = magnitudCruda > 0.88;
+    nucleo.style.transform = "translate(" + dx + "px, " + dy + "px)";
+  }
+  function soltar(e) {
+    if (tactil.moverId !== e.pointerId) return;
+    tactil.moverId = null;
+    tactil.joyX = tactil.joyY = tactil.joyMagnitud = 0;
+    tactil.correr = false;
+    nucleo.style.transform = "translate(0px, 0px)";
+  }
+  base.addEventListener("pointerdown", e => {
+    if (!tactilActivo() || tactil.moverId !== null) return;
+    e.preventDefault();
+    tactil.moverId = e.pointerId;
+    capturarPuntero(base, e);
+    actualizar(e);
+  });
+  base.addEventListener("pointermove", e => {
+    if (tactil.moverId !== e.pointerId) return;
+    e.preventDefault();
+    actualizar(e);
+  });
+  base.addEventListener("pointerup", e => { e.preventDefault(); soltar(e); });
+  base.addEventListener("pointercancel", soltar);
+  base.addEventListener("lostpointercapture", soltar);
+})();
+
+// Mirar arrastrando en la mitad derecha
+(function configurarMiradaTactil() {
+  const zona = document.getElementById("zonaMirar");
+  if (!zona) return;
+  function soltar(e) {
+    if (tactil.mirarId === e.pointerId) tactil.mirarId = null;
+  }
+  zona.addEventListener("pointerdown", e => {
+    if (!tactilActivo() || tactil.mirarId !== null) return;
+    e.preventDefault();
+    tactil.mirarId = e.pointerId;
+    tactil.mirarX = e.clientX;
+    tactil.mirarY = e.clientY;
+    capturarPuntero(zona, e);
+  });
+  zona.addEventListener("pointermove", e => {
+    if (tactil.mirarId !== e.pointerId || !tactilActivo()) return;
+    e.preventDefault();
+    const dx = e.clientX - tactil.mirarX;
+    const dy = e.clientY - tactil.mirarY;
+    tactil.mirarX = e.clientX;
+    tactil.mirarY = e.clientY;
+    yaw -= dx * 0.0042;
+    pitch = Math.max(-1.15, Math.min(1.15, pitch - dy * 0.0042));
+  });
+  zona.addEventListener("pointerup", e => { e.preventDefault(); soltar(e); });
+  zona.addEventListener("pointercancel", soltar);
+  zona.addEventListener("lostpointercapture", soltar);
+})();
+
+// Botones grandes: cada uno sigue su propio dedo, sin bloquear a los demás
+function enlazarBotonTactil(id, alPulsar, alSoltar, permitirEnPausa) {
+  const boton = document.getElementById(id);
+  if (!boton) return;
+  boton.addEventListener("pointerdown", e => {
+    if (!ES_TACTIL) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (permitirEnPausa) {
+      if (!jugando || terminado || inventarioAbierto) return;
+    } else if (!tactilActivo()) return;
+    capturarPuntero(boton, e);
+    boton.classList.add("activo");
+    if (alPulsar) alPulsar(e);
+  });
+  function soltar(e) {
+    boton.classList.remove("activo");
+    if (alSoltar) alSoltar(e);
+  }
+  boton.addEventListener("pointerup", e => { e.preventDefault(); e.stopPropagation(); soltar(e); });
+  boton.addEventListener("pointercancel", soltar);
+  boton.addEventListener("lostpointercapture", soltar);
+  boton.addEventListener("contextmenu", e => e.preventDefault());
+}
+enlazarBotonTactil("btnAtacar", e => {
+  if (tactil.atacarId !== null) return;
+  tactil.atacarId = e.pointerId;
+  const id = OBJETOS[ranuraActiva].id;
+  if (id === "arco" && tieneArco) {
+    tensandoArco = true; tensionDesde = ahoraJuego(); tensionArco = 0;
+    flechaMano.visible = true;
+    sfxArcoTensar();
+  } else if (id === "espada") atacar();
+  else if (id === "pocion") usarPocion();
+  else if (id === "eco") lanzarEco(ahoraJuego());
+  else if (id === "escudo")
+    decirUnaVez("escudoSlot", "Muse", "El escudo va con el botón ESCUDO. ATACAR es para pegar, campeón.", 2600);
+  else if (id === "llave") interactuar();
+}, e => {
+  if (tactil.atacarId !== e.pointerId) return;
+  tactil.atacarId = null;
+  if (tensandoArco) {
+    const tension = Math.min(1, (ahoraJuego() - tensionDesde) / 900);
+    cancelarTensionArco();
+    if (tactilActivo()) dispararFlecha(Math.max(0.25, tension));
+  }
+});
+enlazarBotonTactil("btnEscudo", e => {
+  if (tactil.escudoId !== null) return;
+  tactil.escudoId = e.pointerId;
+  tactil.escudo = true;
+}, e => {
+  if (tactil.escudoId !== e.pointerId) return;
+  tactil.escudoId = null;
+  tactil.escudo = false;
+});
+enlazarBotonTactil("btnSaltar", e => {
+  if (tactil.saltarId !== null) return;
+  tactil.saltarId = e.pointerId;
+  tactil.saltar = true;
+}, e => {
+  if (tactil.saltarId !== e.pointerId) return;
+  tactil.saltarId = null;
+  tactil.saltar = false;
+});
+enlazarBotonTactil("btnEco", () => lanzarEco(ahoraJuego()));
+enlazarBotonTactil("btnUsar", () => interactuar());
+enlazarBotonTactil("btnPocion", () => usarPocion());
+enlazarBotonTactil("btnPausaTactil", () => alternarPausaTactil(), null, true);
+
+// Hotbar e inventario tocables (áreas grandes, sin pasar el toque a la mirada)
+function tocarRanura(e) {
+  if (!ES_TACTIL) return;
+  const ranura = e.target.closest ? e.target.closest("[data-ranura]") : null;
+  if (!ranura) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const i = parseInt(ranura.getAttribute("data-ranura"), 10);
+  if (!isNaN(i) && objetoDesbloqueado(OBJETOS[i].id)) seleccionarRanura(i);
+}
+document.getElementById("hotbar").addEventListener("pointerdown", tocarRanura);
+document.getElementById("rejillaInventario").addEventListener("pointerdown", tocarRanura);
 document.addEventListener("mousedown", e => {
   if (e.button === 2) ratonDerecho = true;
   if (e.button === 0 && jugando && !terminado && !inventarioAbierto &&
       document.pointerLockElement === renderer.domElement) {
     const id = OBJETOS[ranuraActiva].id;
     if (id === "arco" && tieneArco) {
-      tensandoArco = true; tensionDesde = performance.now(); tensionArco = 0;
+      tensandoArco = true; tensionDesde = ahoraJuego(); tensionArco = 0;
       flechaMano.visible = true;
       sfxArcoTensar();
     }
@@ -2732,7 +4264,7 @@ document.addEventListener("mousedown", e => {
 document.addEventListener("mouseup", e => {
   if (e.button === 2) ratonDerecho = false;
   if (e.button === 0 && tensandoArco) {
-    const tension = Math.min(1, (performance.now() - tensionDesde) / 900);
+    const tension = Math.min(1, (ahoraJuego() - tensionDesde) / 900);
     cancelarTensionArco();
     if (jugando && !terminado) dispararFlecha(Math.max(0.25, tension));
   }
@@ -2744,24 +4276,29 @@ document.addEventListener("wheel", e => {
 camara.rotation.y = yaw;
 addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
+  if (e.key === " " || e.code === "Space") e.preventDefault(); // que la página no haga scroll
   teclas[k] = true;
+  // beta4: Enter continúa desde el punto de guardado en la pantalla de muerte
+  if (k === "enter" && terminado && puntoGuardado && vida <= 0) { restaurarPuntoGuardado(); return; }
   if (k >= "1" && k <= "6") seleccionarRanura(parseInt(k, 10) - 1);
   if (k === "i" || k === "tab") { e.preventDefault(); if (jugando && !terminado) abrirInventario(!inventarioAbierto); }
+  if (k === "p" && jugando && !terminado && !inventarioAbierto) {
+    if (ES_TACTIL) alternarPausaTactil();
+    else if (pausado) solicitarBloqueoPuntero();
+    else if (document.exitPointerLock) document.exitPointerLock(); // dispara la pausa real
+  }
+  if (pausado) return; // beta: en pausa no se actúa (salvo cerrar inventario/P arriba)
   if (k === "f") interactuar();
-  if (k === "e") lanzarEco(performance.now());
+  if (k === "e") lanzarEco(ahoraJuego());
   if (k === "r") usarPocion();
   if (k === "v") {
     vocesActivas = !vocesActivas;
     if (!vocesActivas && "speechSynthesis" in window) speechSynthesis.cancel();
     actualizarHUD();
-    decir("3PO", vocesActivas ? "¿Me oyes? Nuestras voces vuelven a acompañarte. ✦" :
-      "Voces en silencio. Seguiremos escribiéndote, no te preocupes.", 3000);
   }
   if (k === "m") {
     silenciado = !silenciado;
     if (master) master.gain.value = silenciado ? 0 : 0.9;
-    decir("Muse", silenciado ? "Silencio. A veces también es una forma de recordar." :
-      "¡Música de vuelta! Mi aguja baila mejor así.");
   }
 });
 addEventListener("keyup", e => teclas[e.key.toLowerCase()] = false);
@@ -2771,51 +4308,59 @@ document.addEventListener("mousemove", e => {
   pitch = Math.max(-1.15, Math.min(1.15, pitch - e.movementY * 0.0022));
 });
 renderer.domElement.addEventListener("click", () => {
-  if (!jugando || terminado) return;
+  if (!jugando || terminado || ES_TACTIL) return; // en móvil mandan los botones
   if (document.pointerLockElement !== renderer.domElement)
-    renderer.domElement.requestPointerLock();
+    solicitarBloqueoPuntero();
   else if (conversando) interactuar();
   else {
     const id = OBJETOS[ranuraActiva].id;
     if (id === "espada") atacar();
     else if (id === "pocion") usarPocion();
-    else if (id === "eco") lanzarEco(performance.now());
-    else if (id === "escudo") decir("Muse", "El escudo va con clic derecho. Este clic es de ataque, campeón.", 2600);
+    else if (id === "eco") lanzarEco(ahoraJuego());
+    else if (id === "escudo")
+      decirUnaVez("escudoSlot", "Muse", "El escudo va con clic derecho. Este clic es de ataque, campeón.", 2600);
     else if (id === "llave") interactuar();
     // arco: se dispara al soltar el click (mousedown/mouseup)
   }
 });
 
 function usarPocion() {
-  if (!jugando || terminado) return;
-  if (pociones <= 0) { decir("Muse", "Sin pociones. Mi aguja sugiere… no morir. Gran plan, ¿eh?", 2800); return; }
-  if (vida >= VIDA_MAX) { decir("3PO", "Ya estás entero. Guarda la poción para cuando duela. ✦", 2600); return; }
+  if (!jugando || terminado || pausado) return;
+  if (pociones <= 0) {
+    decirUnaVez("sinPociones", "Muse", "Sin pociones. Mi aguja sugiere… no morir. Gran plan, ¿eh?", 2800);
+    return;
+  }
+  if (vida >= VIDA_MAX) {
+    decirUnaVez("pocionLlena", "3PO", "Ya estás entero. Guarda la poción para cuando duela. ✦", 2600);
+    return;
+  }
   pociones--;
   vida = Math.min(VIDA_MAX, vida + 5);
   sfxRecoger();
   explosion(new THREE.Vector3(camara.position.x, 1.8, camara.position.z), 0xff5a72, 35, 2.2, 0.18);
   actualizarHUD();
-  decir("3PO", "Eso es. Respira. Aún quedas tú. ✦", 2600);
+  decirUnaVez("pocionUsada", "3PO", "Eso es. Respira. Aún quedas tú. ✦", 2600);
 }
 
 // Interacción [F]: NPC > cofre > cristal > puerta; si nada cerca, ataca
 function interactuableCercano() {
   const px = camara.position.x, pz = camara.position.z;
+  const tecla = ES_TACTIL ? "USAR" : "[F]";
   for (const npc of npcs)
     if (Math.hypot(npc.grupo.position.x - px, npc.grupo.position.z - pz) < 3.6)
-      return { tipo: "npc", objeto: npc, texto: npc.sellado ? "🔒 " + npc.nombre + " está sellado: derrota a sus custodios" : "[F] Hablar con " + npc.nombre };
+      return { tipo: "npc", objeto: npc, texto: npc.sellado ? "🔒 " + npc.nombre + " está sellado: derrota a sus custodios" : tecla + " Hablar con " + npc.nombre };
   for (const cofre of cofres)
     if (!cofre.abierto && Math.hypot(cofre.grupo.position.x - px, cofre.grupo.position.z - pz) < 3)
-      return { tipo: "cofre", objeto: cofre, texto: "[F] Abrir cofre" };
+      return { tipo: "cofre", objeto: cofre, texto: tecla + " Abrir cofre" };
   for (const c of cristales)
     if (!c.encendido && Math.hypot(c.mesh.position.x - px, c.mesh.position.z - pz) < 3.2)
-      return { tipo: "cristal", objeto: c, texto: "[F] Encender cristal de memoria" };
+      return { tipo: "cristal", objeto: c, texto: tecla + " Encender cristal de memoria" };
   if (!puertaAbierta && Math.hypot(px, pz - 40) < 4.2)
-    return { tipo: "puerta", objeto: null, texto: "[F] Puerta del Umbral" };
+    return { tipo: "puerta", objeto: null, texto: tecla + " Puerta del Umbral" };
   return null;
 }
 function interactuar() {
-  if (!jugando || terminado) return;
+  if (!jugando || terminado || pausado) return;
   const cerca = interactuableCercano();
   if (!cerca) { if (OBJETOS[ranuraActiva].id === "espada") atacar(); return; }
   if (cerca.tipo === "npc") hablarConNPC(cerca.objeto);
@@ -2824,28 +4369,39 @@ function interactuar() {
   else if (cerca.tipo === "puerta") intentarAbrirPuerta();
 }
 document.addEventListener("pointerlockchange", () => {
+  if (ES_TACTIL) return; // en móvil no hay pointer lock: manda el botón de pausa
   const pausa = document.getElementById("pausa");
-  if (jugando && !terminado && !inventarioAbierto && document.pointerLockElement !== renderer.domElement)
+  const conControl = document.pointerLockElement === renderer.domElement;
+  if (jugando && !terminado && !inventarioAbierto && !conControl) {
+    fijarPausa(true); // beta: sin pointer lock, el juego se congela
     pausa.classList.remove("oculto");
-  else pausa.classList.add("oculto");
+  } else {
+    pausa.classList.add("oculto");
+    if (conControl && !inventarioAbierto) fijarPausa(false);
+  }
 });
 document.getElementById("botonCerrarInventario").addEventListener("click", () => abrirInventario(false));
 document.getElementById("pausa").addEventListener("click", () => {
-  renderer.domElement.requestPointerLock();
+  if (ES_TACTIL) alternarPausaTactil();
+  else solicitarBloqueoPuntero();
 });
 
 document.getElementById("botonJugar").addEventListener("click", () => {
   document.getElementById("inicio").classList.add("oculto");
   document.getElementById("hud").classList.remove("oculto");
-  iniciarAudio();
+  document.body.classList.add("en-juego");
+  iniciarAudio(); // en móvil, este toque desbloquea el audio
   jugando = true;
-  modoMusica = "explorar";
-  renderer.domElement.requestPointerLock();
+  if (ES_TACTIL) fijarPausa(false); // sin pointer lock: a jugar con el toque
+  else fijarPausa(true); // hasta recuperar el pointer lock (se reanuda al lograrlo)
+  cambiarModoMusica("explorar");
+  solicitarBloqueoPuntero();
   ponerObjetivo("Recoge la Espada del Eco", "ACTO I · VESTÍBULO");
   actualizarHUD();
-  decir("3PO", "¿Hola? ¿Puedes oírme? Soy 3PO. Llevo mucho tiempo brillando en esta oscuridad, esperándote. ✦");
-  decir("Muse", "Y yo soy Muse, tu brújula viviente. Señalo el camino… casi siempre bien. Casi.");
-  decir("3PO", "No recuerdas quién eres, ¿verdad? No pasa nada. Empecemos por esa espada.");
+  decirBloque("introduccion", [
+    ["3PO", "¿Hola? Soy 3PO. Llevo mucho brillando en esta oscuridad, esperándote. ✦"],
+    ["Muse", "Y yo Muse, tu brújula viviente. Señalo el camino… casi siempre bien."],
+    ["3PO", "No recuerdas quién eres, ¿verdad? Empecemos por esa espada."]]);
 });
 
 // ---------------- Ambiente vivo ----------------
@@ -2904,33 +4460,26 @@ function actualizarAmbiente(dt, ahora) {
   }
 }
 
-const zonasVisitadas = [
-  { x: 0, z: -24, rx: 17, rz: 15, dicho: false, lineas: [
-    ["3PO", "La Gran Sala… aquí la gente se reunía a contar historias. Aún huele a papel y a lluvia. ✦"],
-    ["Muse", "Oeste: Biblioteca. Este: Jardín. Norte: problemas grandes. Tú eliges el orden."]] },
-  { x: -50, z: -24, rx: 15, rz: 15, dicho: false, lineas: [
-    ["3PO", "La Biblioteca. Aurelia sigue cuidando los libros, aunque ya nadie los lea. Háblale con [F]. ✦"]] },
-  { x: 50, z: -24, rx: 15, rz: 15, dicho: false, lineas: [
-    ["Muse", "El Jardín Interior. Tomás riega recuerdos en vez de plantas. Y hay murciélagos de tinta, ojo."]] },
-  { x: -50, z: 20, rx: 15, rz: 13, dicho: false, lineas: [
-    ["3PO", "La Cripta… aquí duermen los nombres que nadie pronuncia. La Llave del Umbral está en un cofre. ✦"]] },
-  { x: 50, z: 20, rx: 15, rz: 13, dicho: false, lineas: [
-    ["Muse", "Sala de Espejos. Si ves a alguien guapo en el reflejo, somos nosotros. Cuidado con el arquero."]] },
-  { x: 0, z: 20, rx: 17, rz: 14, dicho: false, lineas: [
-    ["3PO", "La Antecámara. Elías y su farol están por aquí… y también el Guardián. ✦"]] }
-];
+// Sin diálogos automáticos por sala: entre bloques de historia, silencio.
 
 // ---------------- Bucle principal ----------------
 let anterior = performance.now();
 let pasoTimer = 0;
-function animar(ahora) {
+function animar(ahoraReal) {
   requestAnimationFrame(animar);
-  const dt = Math.min(0.05, (ahora - anterior) / 1000);
-  anterior = ahora;
+  if (pausado) { // beta: pausa real, nada se mueve ni envejece
+    anterior = ahoraReal;
+    renderer.render(escena, camara);
+    return;
+  }
+  const ahora = ahoraReal - pausaAcumulada; // reloj de juego sin saltos tras la pausa
+  const dt = Math.min(0.05, Math.max(0, (ahoraReal - anterior) / 1000));
+  anterior = ahoraReal;
   const t = ahora / 1000;
 
   actualizarAmbiente(dt, ahora);
   actualizarExplosiones(dt);
+  actualizarPortal(dt, ahora); // beta5
   actualizarDialogos(ahora);
   if (elFrase.style.opacity === "1" && ahora > fraseHasta) elFrase.style.opacity = 0;
 
@@ -2944,23 +4493,36 @@ function animar(ahora) {
     camara.rotation.y = yaw;
     camara.rotation.x = pitch;
 
-    const corriendo = teclas["shift"];
-    const vel = (bloqueando ? 2.6 : (corriendo ? 8.6 : 5.3)) * dt;
-    let dx = 0, dz = 0;
+    const corriendo = teclas["shift"] || tactil.correr;
     const sen = Math.sin(yaw), cos = Math.cos(yaw);
-    if (teclas["w"]) { dx -= sen; dz -= cos; }
-    if (teclas["s"]) { dx += sen; dz += cos; }
-    if (teclas["a"]) { dx -= cos; dz += sen; }
-    if (teclas["d"]) { dx += cos; dz -= sen; }
-    const largo = Math.hypot(dx, dz);
-    if (largo > 0) {
-      mover(camara, dx / largo * vel, dz / largo * vel, 0.55);
-      pasoTimer -= dt;
-      if (pasoTimer <= 0) { pasoTimer = corriendo ? 0.3 : 0.42; sfxPaso(); }
-      camara.position.y = 2 + Math.sin(t * (corriendo ? 11 : 8)) * 0.045; // balanceo al andar
-    } else {
-      camara.position.y += (2 - camara.position.y) * Math.min(1, dt * 8);
+    // Entrada combinada: teclado (digital) + joystick (analógico).
+    // En PC tactil vale 0 y el movimiento es exactamente el de siempre.
+    const entradaDerecha = (teclas["d"] ? 1 : 0) - (teclas["a"] ? 1 : 0) + tactil.joyX;
+    const entradaAdelante = (teclas["w"] ? 1 : 0) - (teclas["s"] ? 1 : 0) - tactil.joyY;
+    const largo = Math.min(1, Math.hypot(entradaDerecha, entradaAdelante));
+    const vel = (bloqueando ? 2.6 : (corriendo ? 8.6 : 5.3)) * largo * dt;
+    let dx = 0, dz = 0;
+    if (largo > 0.01) {
+      dx = (-sen * entradaAdelante + cos * entradaDerecha) / Math.hypot(entradaDerecha, entradaAdelante);
+      dz = (-cos * entradaAdelante - sen * entradaDerecha) / Math.hypot(entradaDerecha, entradaAdelante);
+      mover(camara, dx * vel, dz * vel, 0.55);
+      if (enSuelo && largo > 0.15) {
+        pasoTimer -= dt;
+        if (pasoTimer <= 0) { pasoTimer = corriendo ? 0.3 : 0.42; sfxPaso(); }
+      }
     }
+    // Salto con Espacio o botón SALTAR: gravedad simple, sin doble salto
+    if ((teclas[" "] || teclas["spacebar"] || tactil.saltar) && enSuelo) {
+      velVertical = 5.4; enSuelo = false;
+    }
+    if (!enSuelo) {
+      velVertical -= 14.5 * dt;
+      alturaSalto += velVertical * dt;
+      if (alturaSalto > 1.05) { alturaSalto = 1.05; velVertical = Math.min(velVertical, 0); }
+      if (alturaSalto <= 0) { alturaSalto = 0; velVertical = 0; enSuelo = true; }
+    }
+    const balanceo = (largo > 0 && enSuelo) ? Math.sin(t * (corriendo ? 11 : 8)) * 0.045 : 0;
+    camara.position.y = 2 + alturaSalto + balanceo;
 
     // Recoger la Espada del Eco
     if (!tieneEspada) {
@@ -2977,8 +4539,9 @@ function animar(ahora) {
         sfxRecoger();
         explosion(espada.position.clone(), 0x8fd4ff, 55, 3, 0.2);
         revisarObjetivo();
-        decir("3PO", "La Espada del Eco… con ella, lo olvidado puede volver a tocarse. Y tu escudo, con clic derecho. ✦");
-        decir("Muse", "Al norte, a la Gran Sala. Biblioteca al oeste, Jardín al este. Mi aguja ya señala. Hazme caso… con moderación.");
+        decirBloque("espadaEco", [
+          ["3PO", "La Espada del Eco… y tu escudo, con clic derecho. ✦"],
+          ["Muse", "Al norte, la Gran Sala. Biblioteca al oeste, Jardín al este."]]);
       }
     }
     // Animación del espadazo: la hoja barre en diagonal hacia abajo
@@ -3000,14 +4563,14 @@ function animar(ahora) {
       estelaCorte.material.opacity *= Math.max(0, 1 - dt * 9);
     }
     // Escudo: sube al bloquear, baja al soltar; aguante
-    const quiereBloquear = (ratonDerecho || teclas["q"]) && tieneEspada && ahora >= escudoRotoHasta;
+    const quiereBloquear = (ratonDerecho || teclas["q"] || tactil.escudo) && tieneEspada && ahora >= escudoRotoHasta;
     if (quiereBloquear && !bloqueando) { bloqueando = true; bloqueoDesde = ahora; }
     if (!quiereBloquear) bloqueando = false;
     if (bloqueando) {
       aguante -= dt * 16;
       if (aguante <= 0) {
         aguante = 0; bloqueando = false; escudoRotoHasta = ahora + 2200;
-        decir("Muse", "¡Escudo agotado! Dale un respiro, como a mí tras señalar mal.");
+        decirUnaVez("escudoAgotado", "Muse", "¡Escudo agotado! Dale un respiro, como a mí tras señalar mal.");
       }
     } else {
       aguante = Math.min(100, aguante + dt * (ahora < escudoRotoHasta ? 26 : 34));
@@ -3027,7 +4590,9 @@ function animar(ahora) {
     });
     if (!dialogoSombraDicho && tieneEspada && enemigoCerca && !jefeActivo) {
       dialogoSombraDicho = true;
-      decir("3PO", "¡Sombras del Olvido! No dejes que te toquen… y usa tu Eco [E] para aturdirlas. ✦");
+      decirBloque("sombras", [
+        ["3PO", "¡Sombras del Olvido! No dejes que te toquen… ✦"],
+        ["Muse", "Tu Eco [E] las aturde. ¡Y mi aguja apunta a ellas!"]]);
     }
     // Entrada a la sala del jefe
     if (puertaAbierta && !jefeActivo && camara.position.z > 47 && !jefe.muerta) {
@@ -3038,20 +4603,31 @@ function animar(ahora) {
       ponerObjetivo("☾ Derrota a El Olvido", "QUE TU ECO SEA MÁS FUERTE QUE SU SILENCIO");
       if (!dialogoJefeDicho) {
         dialogoJefeDicho = true;
-        decir("eco", "…devuélveme lo que era mío: tu nombre, tu risa, tu camino…");
-        decir("3PO", "¡No lo escuches! ¡Tus recuerdos son tuyos! ✦");
-        decir("Muse", "Y mi aguja apunta a él. Esta vez estoy segurísima. ¡A por él!");
+        decirBloque("entradaJefe", [
+          ["eco", "…devuélveme lo que era mío: tu nombre, tu risa, tu camino…"],
+          ["Muse", "¡WAO, ES GIGANTE!"],
+          ["3PO", "¡TEN CUIDADO, HÉROE! ¡No lo escuches: tus recuerdos son tuyos! ✦"]]);
       }
     }
-    const modoDeseado = (jefeActivo && !jefe.muerta) ? "jefe" :
-      ((minibossActivo && !guardian.muerta) || (minibossEspejosActivo && !minibossEspejos.muerta)) ? "miniboss" :
-      (enemigoCerca ? "combate" : "explorar");
-    if (modoDeseado !== modoMusica) {
-      const eraPelea = modoMusica === "jefe" || modoMusica === "miniboss";
-      modoMusica = modoDeseado;
-      if ((modoDeseado === "jefe" || modoDeseado === "miniboss") && !eraPelea)
-        golpeDePelea(modoDeseado === "jefe");
-    }
+    // beta: música delimitada por zona con histéresis (entrar/salir con margen)
+    // y una sola capa: cambiarModoMusica cancela lo programado del modo anterior.
+    const px = camara.position.x, pz = camara.position.z;
+    if (!jefe.muerta && pz > 46) enZonaJefe = true;
+    if (jefe.muerta || pz < 42) enZonaJefe = false;
+    const enAntecámara = Math.abs(px) < 18 && pz > 5 && pz < 35;
+    const fueraAntecámara = Math.abs(px) > 20 || pz < 3 || pz > 37;
+    if (!guardian.muerta && enAntecámara) enZonaGuardian = true;
+    if (guardian.muerta || fueraAntecámara) enZonaGuardian = false;
+    const enEspejos = px > 34 && pz > 6 && pz < 34;
+    const fueraEspejos = px < 32 || pz < 4 || pz > 36;
+    if (!minibossEspejos.muerta && enEspejos) enZonaCapitan = true;
+    if (minibossEspejos.muerta || fueraEspejos) enZonaCapitan = false;
+    if (enemigoCerca) combateHasta = ahora + 3000; // histéresis del modo combate
+    const modoDeseado = portalActivo ? "explorar" :
+      enZonaJefe ? "jefe" :
+      (enZonaGuardian || enZonaCapitan) ? "miniboss" :
+      (ahora < combateHasta ? "combate" : "explorar");
+    cambiarModoMusica(modoDeseado);
 
     // Recuerdos
     recuerdos.forEach(r => {
@@ -3070,13 +4646,14 @@ function animar(ahora) {
         explosion(r.grupo.position.clone(), 0xffd968, 80, 3.6, 0.24);
         mostrarFrase(FRASES_RECUERDO[r.indice], ahora);
         if (recuerdosRecogidos === 1) {
-          decir("3PO", "¡Un recuerdo! ¿Lo sientes? Algo en ti acaba de encenderse. ✦");
-          decir("Muse", "Uno de cuatro. Mi aguja está haciendo una pequeña celebración giratoria.");
+          decirBloque("primerRecuerdo", [
+            ["3PO", "¡Un recuerdo! Algo en ti acaba de encenderse. ✦"],
+            ["Muse", "Uno de cuatro. Mi aguja hace una celebración giratoria."]]);
         } else if (recuerdosRecogidos === 4) {
-          decir("3PO", "¡Los cuatro recuerdos! Ya casi eres tú otra vez… ✦");
-        } else {
-          decir("3PO", "Otro recuerdo vuelve a casa. Sigue, sigue. ✦");
-        }
+          decirBloque("cuatroRecuerdos", [
+            ["3PO", "¡Los cuatro recuerdos! Ya casi eres tú otra vez… ✦"],
+            ["Muse", "Ahora, la puerta del norte. Directo. Casi."]]);
+        } // los recuerdos intermedios solo muestran su frase: silencio
         revisarObjetivo();
       }
     });
@@ -3094,7 +4671,6 @@ function animar(ahora) {
         actualizarHUD();
         sfxRecoger();
         explosion(c.mesh.position.clone(), 0xff5a72, 45, 2.8, 0.2);
-        decir("3PO", "Respira. Aún queda camino, y aún quedas tú. ✦");
       }
     });
 
@@ -3104,18 +4680,18 @@ function animar(ahora) {
       minibossActivo = true;
       elJefeHud.classList.remove("oculto");
       actualizarBarraJefe(guardian);
-      decir("eco", "…alto. Nadie cruza el umbral sin dejar algo a cambio…");
-      decir("3PO", "¡El Guardián del Umbral! De frente es piedra: rodéalo o atúrdelo. ✦");
-      decir("Muse", "Yo señalaré su espalda. Literalmente. Es mi especialidad.");
+      decirBloque("guardian", [
+        ["eco", "…alto. Nadie cruza el umbral sin dejar algo a cambio…"],
+        ["3PO", "¡El Guardián del Umbral! De frente es piedra: rodéalo o atúrdelo. ✦"]]);
     }
     if (!minibossEspejosActivo && !minibossEspejosVencido && tieneEspada &&
         camara.position.x > 35 && camara.position.z > 7 && camara.position.z < 33) {
       minibossEspejosActivo = true;
       elJefeHud.classList.remove("oculto");
       actualizarBarraJefe(minibossEspejos);
-      decir("eco", "…nadie sale de los espejos sin dejar su reflejo…");
-      decir("3PO", "¡El Capitán de los Espejos! Cuidado con sus flechas: bloquéalas con el escudo. ✦");
-      decir("Muse", "Si lo vences, su arco es tuyo. Flechas infinitas, cero excusas.");
+      decirBloque("capitan", [
+        ["eco", "…nadie sale de los espejos sin dejar su reflejo…"],
+        ["3PO", "¡El Capitán de los Espejos! Bloquea sus flechas con el escudo. ✦"]]);
     }
     // Barreras de los NPC sellados: giran y laten
     PRISIONES.forEach(function(pr) {
@@ -3137,14 +4713,6 @@ function animar(ahora) {
       c.mesh.rotation.y += dt * 1.6;
       c.mesh.position.y = 1.5 + Math.sin(t * 2 + c.mesh.position.x) * 0.12;
       c.halo.position.copy(c.mesh.position);
-    });
-    // Diálogos al entrar a cada zona (una vez)
-    zonasVisitadas.forEach(zona => {
-      if (zona.dicho) return;
-      if (Math.abs(camara.position.x - zona.x) < zona.rx && Math.abs(camara.position.z - zona.z) < zona.rz) {
-        zona.dicho = true;
-        zona.lineas.forEach(l => decir(l[0], l[1]));
-      }
     });
     // Indicador de interacción
     const cerca = interactuableCercano();
