@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>ECHOES: El despertar del Olvido</title>
 <style>
   * { box-sizing: border-box; }
@@ -175,6 +175,169 @@
   .celdaInv.bloqueada { opacity:.4; filter:grayscale(1); }
   #descInventario { min-height:48px; color:#cfd8ee; font-size:17px; line-height:1.5; }
   #pausa h1 { font-size:38px; }
+
+  /* ===== Versión móvil: controles táctiles y HUD responsive =====
+     Solo se activa con body.tactil (pointer: coarse / ontouchstart);
+     en PC el CSS y los controles de siempre quedan intactos. */
+  body.tactil { touch-action:none; overscroll-behavior:none;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent; }
+  body.tactil canvas.webgl, body.tactil #hud { touch-action:none; }
+  body.tactil .pantalla, body.tactil #panelInventario, body.tactil #panelInventario .caja { touch-action:pan-y; }
+  #controlesTactiles { position:fixed; inset:0; z-index:4; display:none;
+    pointer-events:none; touch-action:none; }
+  body.tactil.en-juego #controlesTactiles { display:block; }
+  /* Mitad derecha para mirar; queda bajo botones y hotbar */
+  #zonaMirar { position:absolute; top:0; right:0; width:54%; height:100%;
+    pointer-events:auto; touch-action:none; }
+  #joystick { position:absolute; left:max(18px, env(safe-area-inset-left));
+    bottom:max(18px, env(safe-area-inset-bottom)); width:132px; height:132px;
+    border-radius:50%; pointer-events:auto; touch-action:none;
+    border:2px solid rgba(255,233,168,.5);
+    background:radial-gradient(circle at 50% 42%, rgba(70,62,92,.42), rgba(10,10,22,.58) 72%);
+    box-shadow:0 8px 28px rgba(0,0,0,.55), inset 0 0 28px rgba(0,0,0,.55); }
+  #joystick::before, #joystick::after { content:""; position:absolute; background:rgba(255,233,168,.22); }
+  #joystick::before { left:50%; top:12px; bottom:12px; width:1px; }
+  #joystick::after { top:50%; left:12px; right:12px; height:1px; }
+  #joystickNucleo { position:absolute; left:50%; top:50%; width:58px; height:58px;
+    margin:-29px 0 0 -29px; border-radius:50%; pointer-events:none;
+    border:2px solid rgba(255,243,207,.85);
+    background:radial-gradient(circle at 36% 30%, rgba(255,243,207,.92), rgba(216,185,110,.78) 58%, rgba(112,88,42,.9));
+    box-shadow:0 5px 18px rgba(0,0,0,.65), 0 0 18px rgba(255,220,140,.35); }
+  #joystick .etiquetaJoy { position:absolute; left:8px; right:8px; bottom:7px; text-align:center;
+    font:700 8.5px Arial, sans-serif; letter-spacing:.12em; color:rgba(255,233,168,.88);
+    text-shadow:0 1px 5px #000; pointer-events:none; }
+  .botonTactil { position:absolute; pointer-events:auto; touch-action:none; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    border-radius:50%; border:2px solid rgba(255,233,168,.58); color:#fff3d0;
+    background:radial-gradient(circle at 36% 28%, rgba(92,82,118,.78), rgba(14,13,28,.82) 74%);
+    box-shadow:0 7px 24px rgba(0,0,0,.62), inset 0 0 20px rgba(0,0,0,.5);
+    font-family:Arial, sans-serif; text-shadow:0 1px 5px #000; padding:4px; }
+  .botonTactil .icono { font-size:27px; line-height:1; pointer-events:none; }
+  .botonTactil .texto { font-size:10px; font-weight:800; letter-spacing:.08em; line-height:1.05; pointer-events:none; }
+  .botonTactil.activo { border-color:#fff3cf; color:#fff;
+    background:radial-gradient(circle at 36% 28%, rgba(255,233,168,.92), rgba(151,112,48,.9) 76%);
+    box-shadow:0 0 24px rgba(255,220,140,.75), inset 0 0 18px rgba(255,255,255,.28); }
+  #btnAtacar { right:max(18px, env(safe-area-inset-right)); bottom:96px; width:84px; height:84px; }
+  #btnAtacar .icono { font-size:34px; }
+  #btnEscudo { right:112px; bottom:max(18px, env(safe-area-inset-bottom)); width:68px; height:68px; }
+  #btnSaltar { right:max(18px, env(safe-area-inset-right)); bottom:192px; width:66px; height:66px; }
+  #btnEco { right:112px; bottom:104px; width:60px; height:60px; }
+  #btnUsar { right:186px; bottom:48px; width:60px; height:60px; }
+  #btnPocion { right:186px; bottom:122px; width:60px; height:60px; }
+  #btnPausaTactil { left:max(12px, env(safe-area-inset-left)); top:max(12px, env(safe-area-inset-top));
+    width:48px; height:48px; border-radius:14px; }
+  #btnPausaTactil .icono { font-size:22px; }
+  #btnPausaTactil .texto { font-size:8px; }
+  #avisoGirar { position:fixed; z-index:8; left:50%; top:max(10px, env(safe-area-inset-top));
+    transform:translateX(-50%); display:none; max-width:min(92vw, 430px); text-align:center;
+    padding:8px 14px; border-radius:999px; pointer-events:none;
+    background:rgba(10,10,22,.82); border:1px solid rgba(255,233,168,.55);
+    color:#ffe9a8; font:700 14px Arial, sans-serif; box-shadow:0 6px 24px rgba(0,0,0,.55); }
+  body.tactil.en-juego #avisoGirar { display:none; }
+  @media (orientation:portrait) {
+    body.tactil.en-juego #avisoGirar { display:block; }
+  }
+
+  /* HUD táctil en horizontal / pantallas bajas */
+  body.tactil #hotbar { pointer-events:auto; touch-action:none; }
+  body.tactil .ranura { cursor:pointer; }
+  body.tactil #minimapa { width:92px; height:92px; right:max(12px, env(safe-area-inset-right)); top:max(12px, env(safe-area-inset-top)); }
+  body.tactil #objetivo { top:112px; right:max(12px, env(safe-area-inset-right)); width:96px; font-size:11.5px; }
+  body.tactil #objetivo small { font-size:8.5px; }
+  body.tactil #estado { left:max(14px, env(safe-area-inset-left)); top:70px; bottom:auto; }
+  body.tactil #corazones { font-size:21px; letter-spacing:1.5px; white-space:nowrap; }
+  body.tactil #recuerdos { margin-top:5px; font-size:13px; }
+  body.tactil #ecoHud, body.tactil #aguanteHud { width:108px; margin-top:6px; }
+  body.tactil #ecoHud .etiqueta, body.tactil #aguanteHud .etiqueta { font-size:10px; letter-spacing:.1em; }
+  body.tactil #inventario { display:none; } /* la hotbar ya muestra pociones y llave */
+  body.tactil #brujula { left:max(16px, env(safe-area-inset-left)); right:auto; top:196px; bottom:auto;
+    width:72px; transform:scale(.72); transform-origin:top left; }
+  body.tactil #jefeHud { top:max(10px, env(safe-area-inset-top)); width:min(560px, 48vw); }
+  body.tactil #jefeHud .nombre { font-size:17px; letter-spacing:.2em; margin-bottom:4px; }
+  body.tactil #jefeBarraFondo { height:12px; }
+  body.tactil #dialogo { bottom:104px; width:min(560px, 42vw); padding:9px 14px 10px; }
+  body.tactil #dialogo .quien { font-size:10.5px; letter-spacing:.18em; }
+  body.tactil #dialogo .texto { font-size:15px; line-height:1.35; }
+  body.tactil #nombreObjeto { bottom:68px; font-size:17px; white-space:nowrap; }
+  body.tactil #interactuar { bottom:196px; font-size:14px; padding:6px 12px; white-space:nowrap; }
+  body.tactil #fraseRecuerdo { top:24%; width:min(620px, 62vw); font-size:22px; }
+  body.tactil .ranura { width:48px; height:48px; font-size:26px; }
+  body.tactil #hotbar { bottom:max(8px, env(safe-area-inset-bottom)); gap:4px; padding:4px; }
+  body.tactil .pantalla { overflow-y:auto; padding:max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); }
+  body.tactil .pantalla h1 { font-size:clamp(38px, 11vw, 64px); }
+  body.tactil .pantalla h2 { font-size:clamp(16px, 4.6vw, 25px); }
+  body.tactil .lema { font-size:18px; margin-top:12px; }
+  body.tactil .pregunta { font-size:16px; margin-top:14px; }
+  body.tactil .controles { font-size:15px; line-height:1.65; margin-top:16px; max-width:760px; }
+  body.tactil .boton { margin-top:20px; font-size:20px; padding:13px 34px; touch-action:manipulation; }
+  body.tactil #panelInventario .caja { max-height:94dvh; overflow-y:auto; padding:18px; }
+  body.tactil .celdaInv { min-height:72px; font-size:29px; cursor:pointer; touch-action:manipulation; }
+
+  /* Vertical: se puede jugar, pero se recomienda girar */
+  @media (orientation:portrait) {
+    body.tactil #minimapa { width:76px; height:76px; }
+    body.tactil #objetivo { top:96px; width:80px; font-size:10.5px; }
+    body.tactil #estado { top:68px; }
+    body.tactil #corazones { font-size:18px; }
+    body.tactil #ecoHud, body.tactil #aguanteHud { width:96px; }
+    body.tactil #brujula { display:none; } /* en vertical manda el aviso de girar */
+    body.tactil #jefeHud { top:176px; width:min(360px, 56vw); }
+    body.tactil #jefeHud .nombre { font-size:15px; }
+    body.tactil #dialogo { left:42%; bottom:282px; width:min(560px, 64vw); }
+    body.tactil #dialogo .texto { font-size:15.5px; }
+    body.tactil #interactuar { left:42%; bottom:372px; max-width:64vw; white-space:normal; text-align:center; }
+    body.tactil #nombreObjeto { top:230px; bottom:auto; }
+    body.tactil #fraseRecuerdo { top:272px; width:86vw; font-size:21px; }
+    body.tactil .ranura { width:44px; height:44px; font-size:24px; }
+    #avisoGirar { top:max(12px, env(safe-area-inset-top)); max-width:min(54vw, 220px);
+      font-size:12.5px; padding:7px 10px; }
+    #joystick { width:118px; height:118px; bottom:86px; }
+    #btnAtacar { width:80px; height:80px; bottom:164px; }
+    #btnEscudo { right:106px; bottom:86px; width:64px; height:64px; }
+    #btnSaltar { bottom:256px; width:62px; height:62px; }
+    #btnEco { right:106px; bottom:166px; width:58px; height:58px; }
+    #btnUsar { right:176px; bottom:104px; width:58px; height:58px; }
+    #btnPocion { right:176px; bottom:176px; width:58px; height:58px; }
+    body.tactil #rejillaInventario { grid-template-columns:repeat(3, 1fr); }
+  }
+  @media (orientation:landscape) and (max-height:430px) {
+    body.tactil #estado { top:64px; }
+    body.tactil #brujula { display:none; } /* sin sitio sin encimar en horizontal muy bajo */
+    body.tactil #dialogo { bottom:96px; }
+    body.tactil #dialogo .texto { font-size:14px; }
+    body.tactil .pantalla { justify-content:flex-start; }
+    body.tactil .pregunta { display:none; }
+    body.tactil .controles { font-size:13.5px; line-height:1.5; }
+  }
+  /* Horizontal estrecho (móviles): clúster compacto y diálogo a la izquierda */
+  @media (orientation:landscape) and (max-width:860px) {
+    body.tactil #minimapa { width:80px; height:80px; top:10px; }
+    body.tactil #objetivo { top:98px; width:84px; }
+    body.tactil #jefeHud { width:min(480px, 44vw); }
+    body.tactil #dialogo { left:43%; width:min(520px, 38vw); bottom:100px; }
+    body.tactil #nombreObjeto, body.tactil #interactuar { left:43%; }
+    body.tactil #hotbar { left:45%; }
+    body.tactil .ranura { width:42px; height:42px; font-size:23px; }
+    #joystick { width:118px; height:118px; left:14px; bottom:14px; }
+    #btnAtacar { width:76px; height:76px; right:14px; bottom:64px; }
+    #btnSaltar { width:60px; height:60px; right:14px; bottom:150px; }
+    #btnEscudo { width:62px; height:62px; right:100px; bottom:14px; }
+    #btnEco { width:54px; height:54px; right:100px; bottom:92px; }
+    #btnUsar { width:54px; height:54px; right:172px; bottom:42px; }
+    #btnPocion { width:54px; height:54px; right:172px; bottom:116px; }
+  }
+  /* Vertical pequeño: botones y joystick más compactos */
+  @media (orientation:portrait) and (max-width:430px) {
+    body.tactil .ranura { width:40px; height:40px; font-size:22px; }
+    #joystick { width:104px; height:104px; left:12px; bottom:82px; }
+    #btnAtacar { width:74px; height:74px; right:14px; bottom:156px; }
+    #btnSaltar { width:58px; height:58px; right:14px; bottom:242px; }
+    #btnEscudo { width:60px; height:60px; right:104px; bottom:82px; }
+    #btnEco { width:54px; height:54px; right:104px; bottom:160px; }
+    #btnUsar { width:54px; height:54px; right:164px; bottom:98px; }
+    #btnPocion { width:54px; height:54px; right:164px; bottom:164px; }
+  }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -192,9 +355,9 @@
   <div id="estado">
     <div id="corazones"></div>
     <div id="recuerdos"></div>
-    <div id="ecoHud"><div class="etiqueta">✦ ECO [E]</div>
+    <div id="ecoHud"><div class="etiqueta" id="etiquetaEco">✦ ECO [E]</div>
       <div id="ecoBarraFondo"><div id="ecoBarra"></div></div></div>
-    <div id="aguanteHud"><div class="etiqueta">🛡 AGUANTE [Click der.]</div>
+    <div id="aguanteHud"><div class="etiqueta" id="etiquetaAguante">🛡 AGUANTE [Click der.]</div>
       <div id="aguanteFondo"><div id="aguanteBarra"></div></div></div>
     <div id="inventario"></div>
   </div>
@@ -215,10 +378,34 @@
   <div id="hotbar"></div>
 </div>
 
+<!-- Controles táctiles: solo visibles en dispositivos táctiles durante el juego -->
+<div id="controlesTactiles" aria-label="Controles táctiles">
+  <div id="zonaMirar" aria-hidden="true"></div>
+  <div id="joystick" role="application" aria-label="Joystick para moverse">
+    <div id="joystickNucleo"></div>
+    <div class="etiquetaJoy">MOVER · EMPUJA PARA CORRER</div>
+  </div>
+  <button type="button" class="botonTactil" id="btnPausaTactil" aria-label="Pausar">
+    <span class="icono">⏸</span><span class="texto">PAUSA</span></button>
+  <button type="button" class="botonTactil" id="btnPocion" aria-label="Usar poción">
+    <span class="icono">🧪</span><span class="texto">POCIÓN</span></button>
+  <button type="button" class="botonTactil" id="btnUsar" aria-label="Usar o hablar">
+    <span class="icono">💬</span><span class="texto">USAR</span></button>
+  <button type="button" class="botonTactil" id="btnEco" aria-label="Pulso de Eco">
+    <span class="icono">✦</span><span class="texto">ECO</span></button>
+  <button type="button" class="botonTactil" id="btnSaltar" aria-label="Saltar">
+    <span class="icono">⬆</span><span class="texto">SALTAR</span></button>
+  <button type="button" class="botonTactil" id="btnEscudo" aria-label="Mantener escudo">
+    <span class="icono">🛡️</span><span class="texto">ESCUDO</span></button>
+  <button type="button" class="botonTactil" id="btnAtacar" aria-label="Atacar o disparar">
+    <span class="icono">⚔️</span><span class="texto">ATACAR</span></button>
+</div>
+<div id="avisoGirar">↻ Gira tu móvil a horizontal para jugar mejor</div>
+
 <div id="panelInventario" class="oculto">
   <div class="caja">
     <h2>🎒 INVENTARIO</h2>
-    <div style="color:#b9b2a0">Rueda del mouse o teclas 1-6 para elegir · I / Tab para cerrar</div>
+    <div id="ayudaInventario" style="color:#b9b2a0">Rueda del mouse o teclas 1-6 para elegir · I / Tab para cerrar</div>
     <div id="rejillaInventario"></div>
     <div id="descInventario"></div>
     <button class="boton" id="botonCerrarInventario" style="font-size:19px;padding:10px 30px;margin-top:14px">SEGUIR JUGANDO</button>
@@ -231,7 +418,7 @@
   <div class="lema">«Incluso aquello que olvidamos deja un eco»</div>
   <div class="pregunta">Si pudieras volver al principio de algo, ¿cambiarías lo que hiciste
     o disfrutarías nuevamente del camino?</div>
-  <div class="controles">
+  <div class="controles" id="controlesInicio">
     <b>W A S D</b> moverse &nbsp;·&nbsp; <b>Espacio</b> saltar &nbsp;·&nbsp; <b>Mouse</b> mirar &nbsp;·&nbsp; <b>Click izq.</b> atacar / disparar &nbsp;·&nbsp; <b>Click der. / Q</b> escudo<br>
     <b>Rueda</b> o <b>1-6</b> inventario &nbsp;·&nbsp; <b>I</b> mochila &nbsp;·&nbsp; <b>F</b> hablar / abrir / usar<br>
     <b>E</b> pulso de Eco &nbsp;·&nbsp; <b>R</b> poción &nbsp;·&nbsp; con el arco, mantén el click para tensar y suelta para disparar<br>
@@ -244,7 +431,7 @@
 
 <div id="pausa" class="pantalla oculto">
   <h1>⏸ Pausa</h1>
-  <div class="lema">El eco te espera. Haz clic para continuar.</div>
+  <div class="lema" id="textoPausa">El eco te espera. Haz clic para continuar.</div>
 </div>
 
 <div id="pantallaFinal" class="pantalla oculto">
@@ -300,6 +487,59 @@ const TEXTOS = {
   }
 };
 
+// ---------------- Detección táctil (versión móvil) ----------------
+// Pointer grueso = dedo como entrada principal. En PC con mouse no se
+// activa nada de esto y el juego se comporta exactamente igual.
+const ES_TACTIL = (window.matchMedia && matchMedia("(pointer: coarse)").matches) ||
+  (("ontouchstart" in window || navigator.maxTouchPoints > 0) &&
+   !(window.matchMedia && matchMedia("(pointer: fine)").matches));
+if (ES_TACTIL) document.body.classList.add("tactil");
+// Estado multitáctil: cada dedo se sigue por su pointerId, así se puede
+// mover, mirar y atacar/escudar a la vez sin que un toque pise a otro.
+const tactil = {
+  moverId: null, mirarId: null, atacarId: null, escudoId: null, saltarId: null,
+  joyX: 0, joyY: 0, joyMagnitud: 0, correr: false,
+  escudo: false, saltar: false, mirarX: 0, mirarY: 0
+};
+function limpiarEntradasTactiles() {
+  tactil.moverId = tactil.mirarId = tactil.atacarId = tactil.escudoId = tactil.saltarId = null;
+  tactil.joyX = tactil.joyY = tactil.joyMagnitud = 0;
+  tactil.correr = tactil.escudo = tactil.saltar = false;
+  const nucleo = document.getElementById("joystickNucleo");
+  if (nucleo) nucleo.style.transform = "translate(0px, 0px)";
+  document.querySelectorAll(".botonTactil.activo").forEach(function(b) {
+    b.classList.remove("activo");
+  });
+  if (typeof cancelarTensionArco === "function") cancelarTensionArco();
+}
+function solicitarBloqueoPuntero() {
+  if (!ES_TACTIL && renderer.domElement.requestPointerLock)
+    renderer.domElement.requestPointerLock();
+}
+// En móvil, las indicaciones de teclado/mouse se leen como botones táctiles.
+function textoParaTactil(texto) {
+  return String(texto)
+    .replace(/\[F\]/g, "con el botón USAR")
+    .replace(/\[E\]/g, "con el botón ECO")
+    .replace(/\[R\]/g, "con el botón POCIÓN")
+    .replace(/clic derecho/gi, "el botón ESCUDO")
+    .replace(/click derecho/gi, "el botón ESCUDO")
+    .replace(/Click izquierdo/g, "Botón ATACAR")
+    .replace(/click izquierdo/g, "botón ATACAR")
+    .replace(/Mantén click/g, "Mantén ATACAR")
+    .replace(/mantén el click/g, "mantén ATACAR")
+    .replace(/suelta para disparar/g, "suelta para disparar")
+    .replace(/Click o R/g, "Botón POCIÓN")
+    .replace(/Tecla E:/g, "Botón ECO:")
+    .replace(/con F cuando/g, "con USAR cuando")
+    .replace(/\[rueda\]/g, "tocando la hotbar")
+    .replace(/Rueda del mouse o teclas 1-6/g, "Toca la hotbar")
+    .replace(/Salta con Espacio/g, "Salta con el botón SALTAR")
+    .replace(/salta con Espacio/g, "salta con el botón SALTAR")
+    .replace(/Espacio cuando/g, "SALTAR cuando")
+    .replace(/pocíón \[R\]/g, "pocíón con el botón POCIÓN");
+}
+
 // ---------------- Escena base ----------------
 const escena = new THREE.Scene();
 escena.background = new THREE.Color(0x0a0b14);
@@ -311,7 +551,7 @@ camara.rotation.order = "YXZ";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, ES_TACTIL ? 1.5 : 1.75));
 renderer.domElement.className = "webgl";
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -321,6 +561,7 @@ document.body.appendChild(renderer.domElement);
 addEventListener("resize", () => {
   camara.aspect = innerWidth / innerHeight;
   camara.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio, ES_TACTIL ? 1.5 : 1.75));
   renderer.setSize(innerWidth, innerHeight);
 });
 
@@ -994,8 +1235,8 @@ function crearParticulas(n, color, tam, opacidad) {
   escena.add(puntos);
   return { puntos: puntos, base: base, n: n };
 }
-const polvo = crearParticulas(650, 0xcfd8ee, 0.09, 0.4);
-const luciernagasAmb = crearParticulas(90, 0xffd968, 0.22, 0.85);
+const polvo = crearParticulas(ES_TACTIL ? 320 : 650, 0xcfd8ee, 0.09, 0.4);
+const luciernagasAmb = crearParticulas(ES_TACTIL ? 45 : 90, 0xffd968, 0.22, 0.85);
 
 // ---------------- 3PO, la luciérnaga dorada ----------------
 const po = new THREE.Group();
@@ -1039,6 +1280,7 @@ function fijarPausa(nueva) {
   if (pausado === nueva) return;
   if (nueva) {
     pausado = true; pausaDesdeReal = performance.now();
+    limpiarEntradasTactiles(); // ningún dedo queda «pegado» al pausar
     if (actx && actx.state === "running") actx.suspend(); // música y SFX congelados
     if ("speechSynthesis" in window) speechSynthesis.pause();
   } else {
@@ -1456,7 +1698,8 @@ function refrescarHotbar(mostrarNombre) {
     const cant = o.id === "pocion" ? pociones : (o.id === "llave" ? llaves : "");
     const icono = (o.id === "espada" && espadaAmanecer) ? "🌑" : o.icono;
     return '<div class="ranura' + (i === ranuraActiva ? " activa" : "") +
-      (objetoDesbloqueado(o.id) ? "" : " bloqueada") + '"><span class="num">' + (i+1) +
+      (objetoDesbloqueado(o.id) ? "" : " bloqueada") + '" data-ranura="' + i +
+      '" role="button" aria-label="' + o.nombre + '"><span class="num">' + (i+1) +
       '</span>' + icono + (cant !== "" ? '<span class="cant">' + cant + '</span>' : "") + "</div>";
   }).join("");
   if (mostrarNombre) {
@@ -1474,11 +1717,12 @@ function refrescarPanelInventario() {
     const nombre = (o.id === "espada" && espadaAmanecer) ? "Espada del Amanecer" : o.nombre;
     const icono = (o.id === "espada" && espadaAmanecer) ? "🌑" : o.icono;
     return '<div class="celdaInv' + (i === ranuraActiva ? " activa" : "") +
-      (objetoDesbloqueado(o.id) ? "" : " bloqueada") + '">' + icono +
+      (objetoDesbloqueado(o.id) ? "" : " bloqueada") + '" data-ranura="' + i +
+      '" role="button" aria-label="' + nombre + '">' + icono +
       "<small>" + nombre + "</small></div>";
   }).join("");
   document.getElementById("descInventario").textContent =
-    nombreObjetoActual() + " — " + OBJETOS[ranuraActiva].desc;
+    nombreObjetoActual() + " — " + (ES_TACTIL ? textoParaTactil(OBJETOS[ranuraActiva].desc) : OBJETOS[ranuraActiva].desc);
 }
 function seleccionarRanura(i, anunciar) {
   ranuraActiva = ((i % OBJETOS.length) + OBJETOS.length) % OBJETOS.length;
@@ -1496,11 +1740,14 @@ function recorrerInventario(dir) {
 function abrirInventario(abrir) {
   inventarioAbierto = abrir;
   if (abrir) fijarPausa(true); // beta: el inventario pausa de verdad;
-  // al cerrar se reanuda cuando vuelve el pointer lock
+  // al cerrar se reanuda cuando vuelve el pointer lock (PC) o al instante (móvil)
   document.getElementById("panelInventario").classList.toggle("oculto", !abrir);
   refrescarPanelInventario();
-  if (abrir) { if (document.exitPointerLock) document.exitPointerLock(); }
-  else if (jugando && !terminado) renderer.domElement.requestPointerLock();
+  if (abrir) { if (!ES_TACTIL && document.exitPointerLock) document.exitPointerLock(); }
+  else if (jugando && !terminado) {
+    if (ES_TACTIL) fijarPausa(false);
+    else solicitarBloqueoPuntero();
+  }
 }
 
 const elObjetivo = document.getElementById("objetivo");
@@ -1561,6 +1808,7 @@ function hablarVoz(texto, quien) {
 }
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
 function decir(quien, texto, duracion) {
+  if (ES_TACTIL) texto = textoParaTactil(texto);
   colaDialogos.push({ quien: quien, texto: texto, duracion: duracion || Math.max(3400, texto.length * 62) });
 }
 function actualizarDialogos(ahora) {
@@ -2639,7 +2887,7 @@ function hablarConNPC(npc) {
   }
   conversando = npc;
   if (npc.indice >= npc.lineas.length) npc.indice = 0;
-  const texto = npc.lineas[npc.indice];
+  const texto = ES_TACTIL ? textoParaTactil(npc.lineas[npc.indice]) : npc.lineas[npc.indice];
   npc.indice++;
   npc.hablado = true;
   colaDialogos.length = 0; dialogoActual = null;
@@ -2856,7 +3104,8 @@ function pantallaFinal(titulo, texto) {
   const botonCont = document.getElementById("botonContinuarGuardado");
   if (puntoGuardado && vida <= 0) {
     nota.innerHTML = "💾 Tu eco quedó guardado tras vencer al " + puntoGuardado.nombreMiniboss +
-      ".<br>Reaparecerás ahí, con la vida llena y todo lo que ya habías logrado. (Botón o tecla Enter)";
+      ".<br>Reaparecerás ahí, con la vida llena y todo lo que ya habías logrado." +
+      (ES_TACTIL ? " Toca el botón para continuar." : " (Botón o tecla Enter)");
     nota.classList.remove("oculto");
     botonCont.classList.remove("oculto");
   } else {
@@ -2864,7 +3113,9 @@ function pantallaFinal(titulo, texto) {
     botonCont.classList.add("oculto");
   }
   document.getElementById("pantallaFinal").classList.remove("oculto");
-  if (document.exitPointerLock) document.exitPointerLock();
+  document.body.classList.remove("en-juego");
+  limpiarEntradasTactiles();
+  if (!ES_TACTIL && document.exitPointerLock) document.exitPointerLock();
 }
 function morir() {
   sfxDerrota();
@@ -3522,8 +3773,15 @@ function restaurarPuntoGuardado() {
   if (puertaAbierta) ponerObjetivo("☾ La puerta del Olvido está abierta", "ACTO III · VE AL NORTE");
   else revisarObjetivo();
   cambiarModoMusica("explorar");
-  fijarPausa(true); // hasta recuperar el pointer lock, como al empezar
-  renderer.domElement.requestPointerLock();
+  document.body.classList.add("en-juego");
+  limpiarEntradasTactiles();
+  if (ES_TACTIL) {
+    iniciarAudio(); // el toque en «continuar» también desbloquea el audio
+    fijarPausa(false);
+  } else {
+    fijarPausa(true); // hasta recuperar el pointer lock, como al empezar
+    solicitarBloqueoPuntero();
+  }
   explosion(new THREE.Vector3(g.x, 2, g.z), 0xffd968, 80, 3.4, 0.22);
   sfxGuardado();
   decir("3PO", "¡Volviste! Tu eco te trajo de regreso a este momento. Vida llena, camino intacto. ✦");
@@ -3660,6 +3918,210 @@ let alturaSalto = 0, velVertical = 0, enSuelo = true; // salto con Espacio
 let ratonDerecho = false;
 let yaw = Math.PI, pitch = 0; // mirando al norte (+Z), hacia la espada
 document.addEventListener("contextmenu", e => e.preventDefault());
+
+// ---------------- Controles táctiles (móvil) ----------------
+function adaptarInterfazTactil() {
+  if (!ES_TACTIL) return;
+  document.getElementById("etiquetaEco").textContent = "✦ ECO";
+  document.getElementById("etiquetaAguante").textContent = "🛡 AGUANTE";
+  document.getElementById("ayudaInventario").textContent =
+    "Toca un objeto para elegirlo · toca SEGUIR JUGANDO para cerrar";
+  document.getElementById("textoPausa").textContent =
+    "El eco te espera. Toca para continuar.";
+  document.getElementById("controlesInicio").innerHTML =
+    "<b>Joystick</b> moverse · empuja al máximo para correr &nbsp;·&nbsp; <b>Arrastra a la derecha</b> mirar<br>" +
+    "<b>ATACAR</b> atacar / disparar &nbsp;·&nbsp; <b>ESCUDO</b> mantener para bloquear y hacer parry &nbsp;·&nbsp; <b>SALTAR</b> saltar<br>" +
+    "<b>ECO</b> pulso de Eco &nbsp;·&nbsp; <b>USAR</b> hablar / abrir / usar &nbsp;·&nbsp; <b>POCIÓN</b> curarte<br>" +
+    "<b>Toca la hotbar</b> para cambiar de objeto · con el arco, mantén <b>ATACAR</b> para tensar y suelta para disparar<br>" +
+    "<b>⏸</b> pausa &nbsp;·&nbsp; gira el móvil a horizontal para jugar mejor";
+  document.getElementById("botonJugar").textContent = "✦ TOCA PARA JUGAR ✦";
+}
+adaptarInterfazTactil();
+
+function tactilActivo() {
+  return ES_TACTIL && jugando && !terminado && !inventarioAbierto && !pausado;
+}
+function capturarPuntero(elemento, e) {
+  try { elemento.setPointerCapture(e.pointerId); } catch (err) { /* algunos navegadores no lo permiten */ }
+}
+function alternarPausaTactil() {
+  if (!ES_TACTIL || !jugando || terminado || inventarioAbierto) return;
+  const pausa = document.getElementById("pausa");
+  if (pausado) {
+    pausa.classList.add("oculto");
+    iniciarAudio(); // reanudar también despierta el audio tras cambiar de app
+    fijarPausa(false);
+  } else {
+    fijarPausa(true);
+    pausa.classList.remove("oculto");
+  }
+}
+function pausarPorVisibilidad() {
+  if (!document.hidden || !jugando || terminado || inventarioAbierto || pausado) return;
+  fijarPausa(true);
+  document.getElementById("pausa").classList.remove("oculto");
+}
+document.addEventListener("visibilitychange", pausarPorVisibilidad);
+
+// Joystick virtual analógico (abajo a la izquierda)
+(function configurarJoystick() {
+  const base = document.getElementById("joystick");
+  const nucleo = document.getElementById("joystickNucleo");
+  if (!base || !nucleo) return;
+  function actualizar(e) {
+    const r = base.getBoundingClientRect();
+    const radio = Math.max(24, r.width / 2 - 10);
+    let dx = e.clientX - (r.left + r.width / 2);
+    let dy = e.clientY - (r.top + r.height / 2);
+    const dist = Math.hypot(dx, dy);
+    if (dist > radio) { dx = dx / dist * radio; dy = dy / dist * radio; }
+    const magnitudCruda = Math.min(1, Math.hypot(dx, dy) / radio);
+    const zonaMuerta = 0.14;
+    const magnitud = magnitudCruda <= zonaMuerta ? 0 :
+      (magnitudCruda - zonaMuerta) / (1 - zonaMuerta);
+    const angulo = Math.atan2(dy, dx);
+    tactil.joyX = Math.cos(angulo) * magnitud;
+    tactil.joyY = Math.sin(angulo) * magnitud;
+    tactil.joyMagnitud = magnitud;
+    tactil.correr = magnitudCruda > 0.88;
+    nucleo.style.transform = "translate(" + dx + "px, " + dy + "px)";
+  }
+  function soltar(e) {
+    if (tactil.moverId !== e.pointerId) return;
+    tactil.moverId = null;
+    tactil.joyX = tactil.joyY = tactil.joyMagnitud = 0;
+    tactil.correr = false;
+    nucleo.style.transform = "translate(0px, 0px)";
+  }
+  base.addEventListener("pointerdown", e => {
+    if (!tactilActivo() || tactil.moverId !== null) return;
+    e.preventDefault();
+    tactil.moverId = e.pointerId;
+    capturarPuntero(base, e);
+    actualizar(e);
+  });
+  base.addEventListener("pointermove", e => {
+    if (tactil.moverId !== e.pointerId) return;
+    e.preventDefault();
+    actualizar(e);
+  });
+  base.addEventListener("pointerup", e => { e.preventDefault(); soltar(e); });
+  base.addEventListener("pointercancel", soltar);
+  base.addEventListener("lostpointercapture", soltar);
+})();
+
+// Mirar arrastrando en la mitad derecha
+(function configurarMiradaTactil() {
+  const zona = document.getElementById("zonaMirar");
+  if (!zona) return;
+  function soltar(e) {
+    if (tactil.mirarId === e.pointerId) tactil.mirarId = null;
+  }
+  zona.addEventListener("pointerdown", e => {
+    if (!tactilActivo() || tactil.mirarId !== null) return;
+    e.preventDefault();
+    tactil.mirarId = e.pointerId;
+    tactil.mirarX = e.clientX;
+    tactil.mirarY = e.clientY;
+    capturarPuntero(zona, e);
+  });
+  zona.addEventListener("pointermove", e => {
+    if (tactil.mirarId !== e.pointerId || !tactilActivo()) return;
+    e.preventDefault();
+    const dx = e.clientX - tactil.mirarX;
+    const dy = e.clientY - tactil.mirarY;
+    tactil.mirarX = e.clientX;
+    tactil.mirarY = e.clientY;
+    yaw -= dx * 0.0042;
+    pitch = Math.max(-1.15, Math.min(1.15, pitch - dy * 0.0042));
+  });
+  zona.addEventListener("pointerup", e => { e.preventDefault(); soltar(e); });
+  zona.addEventListener("pointercancel", soltar);
+  zona.addEventListener("lostpointercapture", soltar);
+})();
+
+// Botones grandes: cada uno sigue su propio dedo, sin bloquear a los demás
+function enlazarBotonTactil(id, alPulsar, alSoltar, permitirEnPausa) {
+  const boton = document.getElementById(id);
+  if (!boton) return;
+  boton.addEventListener("pointerdown", e => {
+    if (!ES_TACTIL) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (permitirEnPausa) {
+      if (!jugando || terminado || inventarioAbierto) return;
+    } else if (!tactilActivo()) return;
+    capturarPuntero(boton, e);
+    boton.classList.add("activo");
+    if (alPulsar) alPulsar(e);
+  });
+  function soltar(e) {
+    boton.classList.remove("activo");
+    if (alSoltar) alSoltar(e);
+  }
+  boton.addEventListener("pointerup", e => { e.preventDefault(); e.stopPropagation(); soltar(e); });
+  boton.addEventListener("pointercancel", soltar);
+  boton.addEventListener("lostpointercapture", soltar);
+  boton.addEventListener("contextmenu", e => e.preventDefault());
+}
+enlazarBotonTactil("btnAtacar", e => {
+  if (tactil.atacarId !== null) return;
+  tactil.atacarId = e.pointerId;
+  const id = OBJETOS[ranuraActiva].id;
+  if (id === "arco" && tieneArco) {
+    tensandoArco = true; tensionDesde = ahoraJuego(); tensionArco = 0;
+    flechaMano.visible = true;
+    sfxArcoTensar();
+  } else if (id === "espada") atacar();
+  else if (id === "pocion") usarPocion();
+  else if (id === "eco") lanzarEco(ahoraJuego());
+  else if (id === "escudo")
+    decir("Muse", "El escudo va con el botón ESCUDO. ATACAR es para pegar, campeón.", 2600);
+  else if (id === "llave") interactuar();
+}, e => {
+  if (tactil.atacarId !== e.pointerId) return;
+  tactil.atacarId = null;
+  if (tensandoArco) {
+    const tension = Math.min(1, (ahoraJuego() - tensionDesde) / 900);
+    cancelarTensionArco();
+    if (tactilActivo()) dispararFlecha(Math.max(0.25, tension));
+  }
+});
+enlazarBotonTactil("btnEscudo", e => {
+  if (tactil.escudoId !== null) return;
+  tactil.escudoId = e.pointerId;
+  tactil.escudo = true;
+}, e => {
+  if (tactil.escudoId !== e.pointerId) return;
+  tactil.escudoId = null;
+  tactil.escudo = false;
+});
+enlazarBotonTactil("btnSaltar", e => {
+  if (tactil.saltarId !== null) return;
+  tactil.saltarId = e.pointerId;
+  tactil.saltar = true;
+}, e => {
+  if (tactil.saltarId !== e.pointerId) return;
+  tactil.saltarId = null;
+  tactil.saltar = false;
+});
+enlazarBotonTactil("btnEco", () => lanzarEco(ahoraJuego()));
+enlazarBotonTactil("btnUsar", () => interactuar());
+enlazarBotonTactil("btnPocion", () => usarPocion());
+enlazarBotonTactil("btnPausaTactil", () => alternarPausaTactil(), null, true);
+
+// Hotbar e inventario tocables (áreas grandes, sin pasar el toque a la mirada)
+function tocarRanura(e) {
+  if (!ES_TACTIL) return;
+  const ranura = e.target.closest ? e.target.closest("[data-ranura]") : null;
+  if (!ranura) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const i = parseInt(ranura.getAttribute("data-ranura"), 10);
+  if (!isNaN(i) && objetoDesbloqueado(OBJETOS[i].id)) seleccionarRanura(i);
+}
+document.getElementById("hotbar").addEventListener("pointerdown", tocarRanura);
+document.getElementById("rejillaInventario").addEventListener("pointerdown", tocarRanura);
 document.addEventListener("mousedown", e => {
   if (e.button === 2) ratonDerecho = true;
   if (e.button === 0 && jugando && !terminado && !inventarioAbierto &&
@@ -3694,7 +4156,8 @@ addEventListener("keydown", e => {
   if (k >= "1" && k <= "6") seleccionarRanura(parseInt(k, 10) - 1);
   if (k === "i" || k === "tab") { e.preventDefault(); if (jugando && !terminado) abrirInventario(!inventarioAbierto); }
   if (k === "p" && jugando && !terminado && !inventarioAbierto) {
-    if (pausado) renderer.domElement.requestPointerLock();
+    if (ES_TACTIL) alternarPausaTactil();
+    else if (pausado) solicitarBloqueoPuntero();
     else if (document.exitPointerLock) document.exitPointerLock(); // dispara la pausa real
   }
   if (pausado) return; // beta: en pausa no se actúa (salvo cerrar inventario/P arriba)
@@ -3722,9 +4185,9 @@ document.addEventListener("mousemove", e => {
   pitch = Math.max(-1.15, Math.min(1.15, pitch - e.movementY * 0.0022));
 });
 renderer.domElement.addEventListener("click", () => {
-  if (!jugando || terminado) return;
+  if (!jugando || terminado || ES_TACTIL) return; // en móvil mandan los botones
   if (document.pointerLockElement !== renderer.domElement)
-    renderer.domElement.requestPointerLock();
+    solicitarBloqueoPuntero();
   else if (conversando) interactuar();
   else {
     const id = OBJETOS[ranuraActiva].id;
@@ -3752,17 +4215,18 @@ function usarPocion() {
 // Interacción [F]: NPC > cofre > cristal > puerta; si nada cerca, ataca
 function interactuableCercano() {
   const px = camara.position.x, pz = camara.position.z;
+  const tecla = ES_TACTIL ? "USAR" : "[F]";
   for (const npc of npcs)
     if (Math.hypot(npc.grupo.position.x - px, npc.grupo.position.z - pz) < 3.6)
-      return { tipo: "npc", objeto: npc, texto: npc.sellado ? "🔒 " + npc.nombre + " está sellado: derrota a sus custodios" : "[F] Hablar con " + npc.nombre };
+      return { tipo: "npc", objeto: npc, texto: npc.sellado ? "🔒 " + npc.nombre + " está sellado: derrota a sus custodios" : tecla + " Hablar con " + npc.nombre };
   for (const cofre of cofres)
     if (!cofre.abierto && Math.hypot(cofre.grupo.position.x - px, cofre.grupo.position.z - pz) < 3)
-      return { tipo: "cofre", objeto: cofre, texto: "[F] Abrir cofre" };
+      return { tipo: "cofre", objeto: cofre, texto: tecla + " Abrir cofre" };
   for (const c of cristales)
     if (!c.encendido && Math.hypot(c.mesh.position.x - px, c.mesh.position.z - pz) < 3.2)
-      return { tipo: "cristal", objeto: c, texto: "[F] Encender cristal de memoria" };
+      return { tipo: "cristal", objeto: c, texto: tecla + " Encender cristal de memoria" };
   if (!puertaAbierta && Math.hypot(px, pz - 40) < 4.2)
-    return { tipo: "puerta", objeto: null, texto: "[F] Puerta del Umbral" };
+    return { tipo: "puerta", objeto: null, texto: tecla + " Puerta del Umbral" };
   return null;
 }
 function interactuar() {
@@ -3775,6 +4239,7 @@ function interactuar() {
   else if (cerca.tipo === "puerta") intentarAbrirPuerta();
 }
 document.addEventListener("pointerlockchange", () => {
+  if (ES_TACTIL) return; // en móvil no hay pointer lock: manda el botón de pausa
   const pausa = document.getElementById("pausa");
   const conControl = document.pointerLockElement === renderer.domElement;
   if (jugando && !terminado && !inventarioAbierto && !conControl) {
@@ -3787,17 +4252,20 @@ document.addEventListener("pointerlockchange", () => {
 });
 document.getElementById("botonCerrarInventario").addEventListener("click", () => abrirInventario(false));
 document.getElementById("pausa").addEventListener("click", () => {
-  renderer.domElement.requestPointerLock();
+  if (ES_TACTIL) alternarPausaTactil();
+  else solicitarBloqueoPuntero();
 });
 
 document.getElementById("botonJugar").addEventListener("click", () => {
   document.getElementById("inicio").classList.add("oculto");
   document.getElementById("hud").classList.remove("oculto");
-  iniciarAudio();
+  document.body.classList.add("en-juego");
+  iniciarAudio(); // en móvil, este toque desbloquea el audio
   jugando = true;
-  fijarPausa(true); // hasta recuperar el pointer lock (se reanuda al lograrlo)
+  if (ES_TACTIL) fijarPausa(false); // sin pointer lock: a jugar con el toque
+  else fijarPausa(true); // hasta recuperar el pointer lock (se reanuda al lograrlo)
   cambiarModoMusica("explorar");
-  renderer.domElement.requestPointerLock();
+  solicitarBloqueoPuntero();
   ponerObjetivo("Recoge la Espada del Eco", "ACTO I · VESTÍBULO");
   actualizarHUD();
   decir("3PO", "¿Hola? ¿Puedes oírme? Soy 3PO. Llevo mucho tiempo brillando en esta oscuridad, esperándote. ✦");
@@ -3908,24 +4376,26 @@ function animar(ahoraReal) {
     camara.rotation.y = yaw;
     camara.rotation.x = pitch;
 
-    const corriendo = teclas["shift"];
-    const vel = (bloqueando ? 2.6 : (corriendo ? 8.6 : 5.3)) * dt;
-    let dx = 0, dz = 0;
+    const corriendo = teclas["shift"] || tactil.correr;
     const sen = Math.sin(yaw), cos = Math.cos(yaw);
-    if (teclas["w"]) { dx -= sen; dz -= cos; }
-    if (teclas["s"]) { dx += sen; dz += cos; }
-    if (teclas["a"]) { dx -= cos; dz += sen; }
-    if (teclas["d"]) { dx += cos; dz -= sen; }
-    const largo = Math.hypot(dx, dz);
-    if (largo > 0) {
-      mover(camara, dx / largo * vel, dz / largo * vel, 0.55);
-      if (enSuelo) {
+    // Entrada combinada: teclado (digital) + joystick (analógico).
+    // En PC tactil vale 0 y el movimiento es exactamente el de siempre.
+    const entradaDerecha = (teclas["d"] ? 1 : 0) - (teclas["a"] ? 1 : 0) + tactil.joyX;
+    const entradaAdelante = (teclas["w"] ? 1 : 0) - (teclas["s"] ? 1 : 0) - tactil.joyY;
+    const largo = Math.min(1, Math.hypot(entradaDerecha, entradaAdelante));
+    const vel = (bloqueando ? 2.6 : (corriendo ? 8.6 : 5.3)) * largo * dt;
+    let dx = 0, dz = 0;
+    if (largo > 0.01) {
+      dx = (-sen * entradaAdelante + cos * entradaDerecha) / Math.hypot(entradaDerecha, entradaAdelante);
+      dz = (-cos * entradaAdelante - sen * entradaDerecha) / Math.hypot(entradaDerecha, entradaAdelante);
+      mover(camara, dx * vel, dz * vel, 0.55);
+      if (enSuelo && largo > 0.15) {
         pasoTimer -= dt;
         if (pasoTimer <= 0) { pasoTimer = corriendo ? 0.3 : 0.42; sfxPaso(); }
       }
     }
-    // Salto con Espacio: gravedad simple, sin doble salto, techo a salvo
-    if ((teclas[" "] || teclas["spacebar"]) && enSuelo) {
+    // Salto con Espacio o botón SALTAR: gravedad simple, sin doble salto
+    if ((teclas[" "] || teclas["spacebar"] || tactil.saltar) && enSuelo) {
       velVertical = 5.4; enSuelo = false;
     }
     if (!enSuelo) {
@@ -3975,7 +4445,7 @@ function animar(ahoraReal) {
       estelaCorte.material.opacity *= Math.max(0, 1 - dt * 9);
     }
     // Escudo: sube al bloquear, baja al soltar; aguante
-    const quiereBloquear = (ratonDerecho || teclas["q"]) && tieneEspada && ahora >= escudoRotoHasta;
+    const quiereBloquear = (ratonDerecho || teclas["q"] || tactil.escudo) && tieneEspada && ahora >= escudoRotoHasta;
     if (quiereBloquear && !bloqueando) { bloqueando = true; bloqueoDesde = ahora; }
     if (!quiereBloquear) bloqueando = false;
     if (bloqueando) {
