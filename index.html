@@ -1931,6 +1931,7 @@ let minibossEspejosVencido = false, espejoMirado = false;
 // beta4: punto de guardado tras miniboss y bonus de corazones
 let puntoGuardado = null;      // instantánea del estado (o null si aún no hay)
 let corazonesExtra = false;    // +3 corazones al limpiar todo menos el jefe
+let tieneArmaduraEco = false;  // easter egg: armadura negra del cofre morado (-40% daño)
 let inventarioAbierto = false, tensandoArco = false, tensionArco = 0, tensionDesde = 0;
 const OBJETOS = [
   { id:"espada", icono:"🗡️", nombre:"Espada del Eco", desc:"Tu espada. Click izquierdo para atacar con la hoja." },
@@ -2046,6 +2047,7 @@ function actualizarHUD() {
     "🧪 Pociones [R]: " + pociones + "<br>" +
     "🗝 Llave del Umbral: " + (llaves > 0 ? "sí" : "—") + "<br>" +
     "✦ Fragmento de Eco: " + (tieneFragmentoEco ? "sí" : "—") +
+    (tieneArmaduraEco ? "<br>🛡 Armadura del Eco: -40% daño" : "") +
     "<br>🔊 Voces [V]: " + (vocesActivas ? "sí" : "no");
   refrescarHotbar(false);
 }
@@ -2573,6 +2575,75 @@ function crearHeroe() {
 const ESPEJO = { x: 10.2, z: -62 };
 const heroeEspejo = crearHeroe();
 escena.add(heroeEspejo);
+// Easter egg: armadura de placas negras (como la imagen de Santiago:
+// yelmo cerrado puntiagudo con visera estrecha, peto negro pulido,
+// hombreras grandes segmentadas, cota de malla en los brazos, capa
+// negra y faldones de placas). Va como capa sobre el héroe del espejo
+// y solo se ve si el jugador ya abrió el cofre morado.
+const armaduraEspejo = (function crearArmaduraEspejo() {
+  const g = new THREE.Group();
+  const placa = new THREE.MeshStandardMaterial({ color: 0x17181c, roughness: 0.22, metalness: 0.92 });
+  const placaClara = new THREE.MeshStandardMaterial({ color: 0x2b2e36, roughness: 0.3, metalness: 0.9 });
+  const malla = new THREE.MeshStandardMaterial({ color: 0x3d4048, roughness: 0.65, metalness: 0.75 });
+  const telaNegra = new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.98, side: THREE.DoubleSide });
+  // Capa negra (tapa la morada)
+  const capaN = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.85, 6, 6), telaNegra);
+  capaN.position.set(0, 1.12, -0.42); capaN.rotation.x = 0.12; g.add(capaN);
+  g.userData.capa = capaN;
+  // Peto de placas: cilindro achatado + franjas horizontales segmentadas
+  const peto = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 1.08, 18), placa);
+  peto.position.y = 1.36; peto.scale.z = 0.82; g.add(peto);
+  [1.68, 1.44, 1.2].forEach(function(y, i) {
+    const franja = new THREE.Mesh(new THREE.CylinderGeometry(0.45 + i * 0.03, 0.47 + i * 0.03, 0.09, 18), placaClara);
+    franja.position.y = y; franja.scale.z = 0.84; g.add(franja);
+  });
+  const cresta = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.95, 0.06), placaClara);
+  cresta.position.set(0, 1.42, 0.4); g.add(cresta); // nervio central del peto
+  // Cinturón y faldones de placas (escarcelas) al frente y lados
+  const cint = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.52, 0.16, 18), placaClara);
+  cint.position.y = 0.98; cint.scale.z = 0.84; g.add(cint);
+  [[0, 0.72, 0.34, 0], [-0.34, 0.74, 0.2, 0.6], [0.34, 0.74, 0.2, -0.6]].forEach(function(q) {
+    const faldon = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.55, 0.07), placa);
+    faldon.position.set(q[0], q[1], q[2]); faldon.rotation.y = q[3]; faldon.rotation.x = 0.18; g.add(faldon);
+  });
+  // Hombreras grandes segmentadas, brazos de cota de malla y guanteletes
+  [-1, 1].forEach(function(lado) {
+    for (let i = 0; i < 3; i++) {
+      const seg = new THREE.Mesh(new THREE.SphereGeometry(0.27 - i * 0.035, 14, 10), i % 2 ? placaClara : placa);
+      seg.position.set(lado * (0.46 + i * 0.05), 1.86 - i * 0.16, 0);
+      seg.scale.y = 0.62; g.add(seg);
+    }
+    const brazo = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 0.8, 12), malla);
+    brazo.position.set(lado * 0.52, 1.34, 0.02); brazo.rotation.z = lado * 0.22; g.add(brazo);
+    const antebrazo = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.42, 12), placa);
+    antebrazo.position.set(lado * 0.6, 1.12, 0.04); antebrazo.rotation.z = lado * 0.22; g.add(antebrazo);
+    const guante = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), placa);
+    guante.position.set(lado * 0.66, 0.9, 0.06); guante.scale.y = 1.25; g.add(guante);
+    // Grebas (placas en las piernas) y escarpes puntiagudos
+    const greba = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.85, 12), placa);
+    greba.position.set(lado * 0.16, 0.46, 0); g.add(greba);
+    const rodillera = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), placaClara);
+    rodillera.position.set(lado * 0.16, 0.62, 0.1); g.add(rodillera);
+    const escarpe = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.42, 10), placa);
+    escarpe.position.set(lado * 0.16, 0.09, 0.22); escarpe.rotation.x = Math.PI / 2.15; g.add(escarpe);
+  });
+  // Yelmo cerrado puntiagudo con visera estrecha (tapa cabeza y pelo)
+  const yelmo = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.35, 0.62, 16), placa);
+  yelmo.position.y = 2.2; g.add(yelmo);
+  const punta = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.5, 16), placa);
+  punta.position.set(0, 2.72, -0.03); punta.rotation.x = -0.12; g.add(punta);
+  const visera = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 0.08),
+    new THREE.MeshBasicMaterial({ color: 0x000000 }));
+  visera.position.set(0, 2.28, 0.3); g.add(visera); // ranura negra de la visera
+  const nasal = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.06), placaClara);
+  nasal.position.set(0, 2.08, 0.33); g.add(nasal);
+  const gorjal = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.44, 0.22, 16), placaClara);
+  gorjal.position.y = 1.88; g.add(gorjal);
+  g.visible = false;
+  heroeEspejo.add(g);
+  return g;
+})();
+function aplicarArmaduraEspejo() { armaduraEspejo.visible = tieneArmaduraEco; }
 (function construirEspejo() {
   const grupo = new THREE.Group();
   grupo.position.set(ESPEJO.x, 0, ESPEJO.z);
@@ -2632,6 +2703,8 @@ function actualizarEspejo(dt, ahora) {
   heroeEspejo.rotation.y = Math.PI - yaw;
   if (heroeEspejo.userData.capa)
     heroeEspejo.userData.capa.rotation.x = 0.14 + Math.sin(t * 2.6) * 0.05;
+  if (armaduraEspejo.visible && armaduraEspejo.userData.capa)
+    armaduraEspejo.userData.capa.rotation.x = 0.12 + Math.sin(t * 2.6) * 0.05;
   if (!espejoMirado && jugando &&
       Math.hypot(camara.position.x - ESPEJO.x, camara.position.z - ESPEJO.z) < 4.6) {
     espejoMirado = true;
@@ -3473,6 +3546,44 @@ crearCofre(-62, 20, 0.5, "llave", "la Llave del Umbral");
 crearCofre(62, 20, -0.5, "corazon", "un Corazón de Recuerdo");
 crearCofre(-13, 30, 0, "pocion", "una poción de vida");
 
+// Easter egg: cofre GRANDE morado en el Vestíbulo. No existe (ni se
+// anuncia) hasta eliminar a todos los enemigos excepto El Olvido.
+const cofreArmadura = (function crearCofreArmadura() {
+  const grupo = new THREE.Group();
+  grupo.position.set(-9.5, 0, -62); grupo.rotation.y = Math.PI / 2; // frente al centro
+  const morado = new THREE.MeshStandardMaterial({ color: 0x5b21b6, roughness: 0.35, metalness: 0.55,
+    emissive: 0x7c3aed, emissiveIntensity: 0.28 });
+  const moradoOsc = new THREE.MeshStandardMaterial({ color: 0x3b1478, roughness: 0.45, metalness: 0.5,
+    emissive: 0x6d28d9, emissiveIntensity: 0.18 });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.1, 1.4), morado);
+  base.position.y = 0.55; grupo.add(base);
+  const tapa = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.5, 1.48), moradoOsc);
+  tapa.position.set(0, 1.32, -0.1); grupo.add(tapa);
+  [-0.75, 0, 0.75].forEach(function(dx) { // bandas metálicas
+    const banda = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.62, 1.52),
+      new THREE.MeshStandardMaterial({ color: 0x1c1d22, roughness: 0.3, metalness: 0.9 }));
+    banda.position.set(dx, 0.82, 0); grupo.add(banda);
+  });
+  const cerradura = new THREE.Mesh(new THREE.OctahedronGeometry(0.3),
+    new THREE.MeshBasicMaterial({ color: 0xc084fc }));
+  cerradura.position.set(0, 1.0, 0.78); grupo.add(cerradura);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: texHalo, color: 0xa855f7,
+    transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.scale.set(4.2, 4.2, 1); halo.position.y = 1.1; grupo.add(halo);
+  grupo.visible = false;
+  escena.add(grupo);
+  return { grupo: grupo, tapa: tapa, halo: halo, contenido: "armadura",
+    descripcion: "la Armadura del Eco", abierto: false, aparecido: false,
+    colision: { minX: -10.4, maxX: -8.6, minZ: -63.2, maxZ: -60.8 } };
+})();
+function aparecerCofreArmadura() {
+  if (cofreArmadura.aparecido) return; // idempotente, sin aviso alguno
+  cofreArmadura.aparecido = true;
+  cofreArmadura.grupo.visible = true;
+  if (paredes.indexOf(cofreArmadura.colision) < 0) paredes.push(cofreArmadura.colision);
+  explosion(new THREE.Vector3(-9.5, 1.6, -62), 0xa855f7, 60, 3, 0.22);
+}
+
 function abrirCofre(cofre) {
   if (cofre.abierto) return;
   cofre.abierto = true;
@@ -3490,11 +3601,27 @@ function abrirCofre(cofre) {
   else if (cofre.contenido === "corazon") {
     VIDA_MAX += 2; vida = Math.min(VIDA_MAX, vida + 4);
     decirUnaVez("corazon", "3PO", "Un Corazón de Recuerdo… ahora cabes un poco más en ti. ✦", 0, { prioridad: true });
+  } else if (cofre.contenido === "armadura") {
+    tieneArmaduraEco = true;
+    aplicarArmaduraEspejo();
+    explosion(new THREE.Vector3(cofre.grupo.position.x, 2, cofre.grupo.position.z), 0xa855f7, 90, 3.6, 0.24);
+    decirBloque("armaduraEco", [
+      ["3PO", "¿Una armadura negra…? ¡Te queda como hecha de tu propio eco, {jugador}! ✦"],
+      ["Muse", "Placas de obsidiana. Ahora los golpes duelen menos. Mírate en el espejo."]],
+      { prioridad: true });
+    if (puntoGuardado) { // como los corazones extra: no se pierde al reaparecer
+      puntoGuardado.tieneArmaduraEco = true;
+      puntoGuardado.cofreArmaduraAbierto = true;
+      puntoGuardado.cofreArmaduraAparecido = true;
+      puntoGuardado.bloquesDialogo.armaduraEco = true;
+    }
   } else if (cofre.contenido === "fragmento") {
     tieneFragmentoEco = true;
     decirUnaVez("fragmento", "Muse", "Fragmento de Eco: tu pulso [E] recarga antes y llega más lejos.", 0, { prioridad: true });
   }
-  mostrarFrase("Has encontrado " + cofre.descripcion, ahoraJuego());
+  mostrarFrase(cofre.contenido === "armadura"
+    ? "🛡 Armadura del Eco: recibes menos daño"
+    : "Has encontrado " + cofre.descripcion, ahoraJuego());
   actualizarHUD();
   revisarObjetivo();
 }
@@ -3632,6 +3759,7 @@ function danarJugador(cantidad, origen, atacante) {
       return; // sin daño
     }
   }
+  if (tieneArmaduraEco) cantidad = Math.max(1, Math.round(cantidad * 0.6)); // -40%
   vida -= cantidad;
   sfxDano();
   const d = document.getElementById("dano");
@@ -4131,6 +4259,9 @@ function guardarPuntoGuardado(nombreMiniboss) {
     minibossEspejosVencido: minibossEspejosVencido,
     puertaAbierta: puertaAbierta,
     corazonesExtra: corazonesExtra,
+    tieneArmaduraEco: tieneArmaduraEco,
+    cofreArmaduraAbierto: cofreArmadura.abierto,
+    cofreArmaduraAparecido: cofreArmadura.aparecido,
     espejoMirado: espejoMirado,
     dialogoJefeDicho: dialogoJefeDicho,
     dialogoSombraDicho: dialogoSombraDicho,
@@ -4155,10 +4286,12 @@ function guardarPuntoGuardado(nombreMiniboss) {
 }
 
 function revisarCorazonesExtra() {
-  if (corazonesExtra || jefe.muerta) return;
+  if (jefe.muerta) return;
   // ¿Queda algún enemigo vivo además de El Olvido?
   const quedaAlguien = sombras.some(function(en) { return !en.esJefe && !en.muerta; });
   if (quedaAlguien) return;
+  aparecerCofreArmadura(); // easter egg silencioso en el Vestíbulo
+  if (corazonesExtra) return;
   corazonesExtra = true;
   VIDA_MAX += 6; // 3 corazones (cada corazón = 2 de vida)
   vida = VIDA_MAX; // y vida llena para encarar al jefe
@@ -4205,6 +4338,26 @@ function restaurarPuntoGuardado() {
   tieneEspada = g.tieneEspada; tieneArco = g.tieneArco;
   espadaAmanecer = g.espadaAmanecer; danoEspada = g.danoEspada;
   corazonesExtra = g.corazonesExtra;
+  tieneArmaduraEco = !!g.tieneArmaduraEco;
+  aplicarArmaduraEspejo();
+  cofreArmadura.abierto = !!g.cofreArmaduraAbierto;
+  cofreArmadura.aparecido = !!g.cofreArmaduraAparecido || cofreArmadura.abierto;
+  cofreArmadura.grupo.visible = cofreArmadura.aparecido;
+  if (cofreArmadura.aparecido && paredes.indexOf(cofreArmadura.colision) < 0)
+    paredes.push(cofreArmadura.colision);
+  if (cofreArmadura.abierto) {
+    cofreArmadura.tapa.rotation.x = -1.85;
+    cofreArmadura.tapa.position.set(0, 1.8, -0.85);
+    cofreArmadura.halo.material.opacity = 0;
+  } else {
+    cofreArmadura.tapa.rotation.x = 0;
+    cofreArmadura.tapa.position.set(0, 1.32, -0.1);
+    cofreArmadura.halo.material.opacity = 0.55;
+    // Si en la instantánea ya no quedaba nadie, el cofre debe estar ahí.
+    if (!cofreArmadura.aparecido &&
+        !sombras.some(function(en) { return !en.esJefe && !en.muerta; }) && !jefe.muerta)
+      aparecerCofreArmadura();
+  }
   recuerdosRecogidos = g.recuerdosRecogidos;
   sombrasPrincipalesVencidas = g.sombrasPrincipalesVencidas;
   minibossVencido = g.minibossVencido;
@@ -4813,6 +4966,9 @@ function interactuableCercano() {
   for (const cofre of cofres)
     if (!cofre.abierto && Math.hypot(cofre.grupo.position.x - px, cofre.grupo.position.z - pz) < 3)
       return { tipo: "cofre", objeto: cofre, texto: tecla + " Abrir cofre" };
+  if (cofreArmadura.aparecido && !cofreArmadura.abierto &&
+      Math.hypot(cofreArmadura.grupo.position.x - px, cofreArmadura.grupo.position.z - pz) < 3.4)
+    return { tipo: "cofre", objeto: cofreArmadura, texto: tecla + " Abrir el cofre morado" };
   for (const c of cristales)
     if (!c.encendido && Math.hypot(c.mesh.position.x - px, c.mesh.position.z - pz) < 3.2)
       return { tipo: "cristal", objeto: c, texto: tecla + " Encender cristal de memoria" };
@@ -5243,6 +5399,8 @@ function animar(ahoraReal) {
     });
     // Cofres y cristales animados
     cofres.forEach(c => { if (!c.abierto) c.halo.material.opacity = 0.35 + Math.sin(t * 3) * 0.15; });
+    if (cofreArmadura.aparecido && !cofreArmadura.abierto)
+      cofreArmadura.halo.material.opacity = 0.45 + Math.sin(t * 2.4) * 0.18;
     cristales.forEach(c => {
       c.mesh.rotation.y += dt * 1.6;
       c.mesh.position.y = 1.5 + Math.sin(t * 2 + c.mesh.position.x) * 0.12;
